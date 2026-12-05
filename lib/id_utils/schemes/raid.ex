@@ -34,14 +34,12 @@ defmodule IDUtils.Schemes.RAID do
       false
   """
   @spec prefix?(binary()) :: boolean()
-  def prefix?(string) when is_binary(string) do
-    case strip_prefix(string) do
-      :error -> false
-      _rest -> true
-    end
-  end
+  def prefix?(@resolver <> _rest), do: true
+  def prefix?(_string), do: false
 
   # Callbacks
+
+  # RAID and a DOI are format-identical
 
   @doc """
   Checks whether a string can be matched as a RAID.
@@ -59,10 +57,9 @@ defmodule IDUtils.Schemes.RAID do
   """
   @impl IDUtils.Scheme
   def match?(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, _} -> true
-      _error -> false
-    end
+    string
+    |> strip_prefix()
+    |> DOI.match?()
   end
 
   @doc """
@@ -81,10 +78,9 @@ defmodule IDUtils.Schemes.RAID do
   """
   @impl IDUtils.Scheme
   def normalize(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, raid} -> {:ok, raid}
-      _error -> {:error, :invalid_identifier}
-    end
+    string
+    |> strip_prefix()
+    |> DOI.normalize()
   end
 
   @doc """
@@ -103,16 +99,5 @@ defmodule IDUtils.Schemes.RAID do
   # Private helpers
 
   defp strip_prefix(@resolver <> rest), do: rest
-  defp strip_prefix(_other), do: :error
-
-  defp parse(string) do
-    case strip_prefix(string) do
-      :error -> doi(string)
-      rest -> doi(rest)
-    end
-  end
-
-  # RAID and a DOI are format-identical; DOI normalization equals parsing
-  @spec doi(binary()) :: {:ok, binary()} | {:error, term()}
-  defp doi(string), do: DOI.normalize(string)
+  defp strip_prefix(string), do: string
 end

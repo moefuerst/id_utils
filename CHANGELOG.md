@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Performance
+
+  * Improved scheme matching performance for `IDUtils.Schemes.ARK`, `IDUtils.Schemes.DOI`,
+    `IDUtils.Schemes.Handle`, `IDUtils.Schemes.OpenAlex`, `IDUtils.Schemes.RAID`,
+    `IDUtils.Schemes.ROR`, and `IDUtils.Schemes.VIAF`.
+
+### Development
+
+  * Improved test coverage.
+
+
 ## [v0.1.0] – 2026-11-24
 
 ### Added

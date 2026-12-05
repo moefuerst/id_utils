@@ -30,10 +30,9 @@ defmodule IDUtils.Schemes.Handle do
   """
   @spec hnr?(binary()) :: boolean()
   def hnr?(string) when is_binary(string) do
-    case strip_prefix(string) do
-      :error -> valid_hnr_prefix?(string)
-      rest -> valid_hnr_prefix?(rest)
-    end
+    string
+    |> without_prefix()
+    |> valid_hnr_prefix?()
   end
 
   @doc """
@@ -87,10 +86,9 @@ defmodule IDUtils.Schemes.Handle do
   """
   @impl IDUtils.Scheme
   def match?(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, _} -> true
-      :error -> false
-    end
+    string
+    |> without_prefix()
+    |> valid_handle?()
   end
 
   @doc """
@@ -112,9 +110,12 @@ defmodule IDUtils.Schemes.Handle do
   """
   @impl IDUtils.Scheme
   def normalize(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, {naming_authority, local_name}} -> {:ok, format(naming_authority, local_name)}
-      :error -> {:error, :invalid_identifier}
+    handle = without_prefix(string)
+
+    if valid_handle?(handle) do
+      {:ok, handle}
+    else
+      {:error, :invalid_identifier}
     end
   end
 
@@ -145,51 +146,36 @@ defmodule IDUtils.Schemes.Handle do
   defp strip_prefix(<<h, d, l, ":", rest::binary>>) when is_handle_label(h, d, l), do: rest
   defp strip_prefix(_other), do: :error
 
-  defp parse(string) do
+  defp without_prefix(string) do
     case strip_prefix(string) do
-      :error -> handle(string)
-      rest -> handle(rest)
+      :error -> string
+      rest -> rest
     end
   end
 
-  defp handle(<<c, _rest::binary>> = value) when not is_reserved_byte(c) do
-    case naming_authority(value, <<>>) do
-      {:ok, naming_authority, local_name} -> {:ok, {naming_authority, local_name}}
-      _ -> :error
-    end
+  defp valid_handle?(<<c, rest::binary>>) when not is_reserved_byte(c) do
+    naming_authority_tail?(rest)
   end
 
-  defp handle(_), do: :error
+  defp valid_handle?(_), do: false
 
-  # hit the slash: validate naming authority is non-empty
-  defp naming_authority(<<?/, rest::binary>>, acc) when byte_size(acc) >= 1 do
-    local_name(rest, acc, <<>>)
-  end
-
-  # avoid `..`, empty naming authority segments
-  defp naming_authority(<<?., c, rest::binary>>, acc) when not is_reserved_byte(c) and byte_size(acc) >= 1 do
-    naming_authority(rest, <<acc::binary, ?., c>>)
-  end
-
-  defp naming_authority(<<c, rest::binary>>, acc) when not is_reserved_byte(c) do
-    naming_authority(rest, <<acc::binary, c>>)
-  end
-
-  defp naming_authority(_, _), do: :error
-
-  defp local_name(<<c, rest::binary>>, naming_authority, acc) do
-    local_name(rest, naming_authority, <<acc::binary, c>>)
-  end
-
-  # strictly speaking, the `byte_size(acc) > 0` guard deviates from the ABNF grammar in the RFC,
+  # strictly speaking, this deviates from the ABNF grammar in the RFC,
   # where local name can be zero-length: `<LocalName> = *(%x00-FF)`. the conceptual definition
   # specifies that every handle "consists of two parts: its naming authority, followed by a unique
   # local name under the naming authority."
-  defp local_name(<<>>, naming_authority, acc) when byte_size(acc) > 0 do
-    {:ok, naming_authority, acc}
+  defp naming_authority_tail?(<<?/, _, _::binary>>) do
+    true
   end
 
-  defp local_name(_, _, _), do: :error
+  defp naming_authority_tail?(<<?., c, rest::binary>>) when not is_reserved_byte(c) do
+    naming_authority_tail?(rest)
+  end
+
+  defp naming_authority_tail?(<<c, rest::binary>>) when not is_reserved_byte(c) do
+    naming_authority_tail?(rest)
+  end
+
+  defp naming_authority_tail?(_), do: false
 
   defp valid_hnr_prefix?("20.500." <> rest), do: hnr_na(rest, <<>>)
   defp valid_hnr_prefix?(_), do: false
@@ -200,8 +186,4 @@ defmodule IDUtils.Schemes.Handle do
   defp hnr_na(<<d, rest::binary>>, acc) when d in ?0..?9, do: hnr_na(rest, <<acc::binary, d>>)
   defp hnr_na(<<>>, acc) when byte_size(acc) >= 4, do: true
   defp hnr_na(_, _), do: false
-
-  defp format(naming_authority, local_name) do
-    naming_authority <> "/" <> local_name
-  end
 end

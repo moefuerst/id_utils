@@ -119,7 +119,7 @@ defmodule IDUtils.Schemes.VIAF do
     end
   end
 
-  defp viaf(<<c, d, rest::binary>>, <<>> = acc) when c in ?1..?9 and d in ?0..?9 do
+  defp viaf(<<c, d, rest::binary>> = value, <<>> = acc) when is_valid_size(value) and c in ?1..?9 and d in ?0..?9 do
     digits(rest, <<acc::binary, c, d>>)
   end
 
@@ -133,7 +133,7 @@ defmodule IDUtils.Schemes.VIAF do
     digits(rest, <<acc::binary, c>>)
   end
 
-  defp digits(<<>>, acc) when is_valid_size(acc) do
+  defp digits(<<>>, acc) do
     {:ok, acc}
   end
 

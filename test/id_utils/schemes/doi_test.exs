@@ -155,6 +155,18 @@ defmodule IDUtils.Schemes.DOITest do
       end
     end
 
+    test "folds only ASCII capitals and preserves other suffix bytes" do
+      prefix = "10.1.20/"
+      suffix = <<"AZ/ÉΩ~", 0x80, 0xFF, "Z">>
+      input = "DoI: " <> prefix <> suffix
+      expected = prefix <> <<"az/ÉΩ~", 0x80, 0xFF, "z">>
+
+      # sanity check
+      assert DOI.match?(input)
+
+      assert DOI.normalize(input) == {:ok, expected}
+    end
+
     test "agrees with sampled real-world DOIs on canonical form" do
       failures =
         sampled_dois()

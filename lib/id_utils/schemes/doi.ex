@@ -42,10 +42,7 @@ defmodule IDUtils.Schemes.DOI do
   """
   @impl IDUtils.Scheme
   def match?(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, _} -> true
-      :error -> false
-    end
+    parse(string, :match) == :ok
   end
 
   @doc """
@@ -67,8 +64,8 @@ defmodule IDUtils.Schemes.DOI do
   """
   @impl IDUtils.Scheme
   def normalize(string) when is_binary(string) do
-    case parse(string) do
-      {:ok, {prefix, suffix}} -> {:ok, format(prefix, suffix)}
+    case parse(string, :normalize) do
+      {:ok, doi} -> {:ok, doi}
       :error -> {:error, :invalid_identifier}
     end
   end
@@ -100,73 +97,82 @@ defmodule IDUtils.Schemes.DOI do
   # crossref.org/documentation/member-setup/constructing-your-dois/suffixes-containing-special-characters
   defguardp is_valid_suffix_byte(c) when c not in 0x00..?\s and c != 0x7F
 
-  defp parse(@resolver <> rest), do: doi(rest)
-  defp parse("http://doi.org/" <> rest), do: doi(rest)
-  defp parse("https://dx.doi.org/" <> rest), do: doi(rest)
-  defp parse("http://dx.doi.org/" <> rest), do: doi(rest)
-  defp parse("dx.doi.org/" <> rest), do: doi(rest)
-  defp parse("doi.org/" <> rest), do: doi(rest)
-  defp parse("info:doi/" <> rest), do: doi(rest)
-  defp parse("urn:doi:" <> rest), do: doi(rest)
-  defp parse(<<d, o, i, ":", ?\s, rest::binary>>) when is_doi_label(d, o, i), do: doi(rest)
-  defp parse(<<d, o, i, ":", rest::binary>>) when is_doi_label(d, o, i), do: doi(rest)
-  defp parse(string), do: doi(string)
+  defp parse(@resolver <> rest, mode), do: doi(rest, mode)
+  defp parse("http://doi.org/" <> rest, mode), do: doi(rest, mode)
+  defp parse("https://dx.doi.org/" <> rest, mode), do: doi(rest, mode)
+  defp parse("http://dx.doi.org/" <> rest, mode), do: doi(rest, mode)
+  defp parse("dx.doi.org/" <> rest, mode), do: doi(rest, mode)
+  defp parse("doi.org/" <> rest, mode), do: doi(rest, mode)
+  defp parse("info:doi/" <> rest, mode), do: doi(rest, mode)
+  defp parse("urn:doi:" <> rest, mode), do: doi(rest, mode)
+  defp parse(<<d, o, i, ":", ?\s, rest::binary>>, mode) when is_doi_label(d, o, i), do: doi(rest, mode)
+  defp parse(<<d, o, i, ":", rest::binary>>, mode) when is_doi_label(d, o, i), do: doi(rest, mode)
+  defp parse(string, mode), do: doi(string, mode)
 
-  defp doi("10." <> rest) do
-    case registrant_code(rest, <<>>) do
-      {:ok, code, suffix} -> {:ok, {"10." <> code, suffix}}
-      _ -> :error
-    end
-  end
+  defp doi("10." <> rest, :match), do: registrant_code(rest, 0, :match)
+  defp doi("10." <> rest = id, :normalize), do: registrant_code(rest, 0, id)
+  defp doi(_, _), do: :error
 
-  defp doi(_), do: :error
-
-  # fast-path 4 digits while the acc is still short, because in practice there are basically no
-  # cases where the code is not 4+ digits
-  defp registrant_code(<<a, b, c, d, rest::binary>>, acc) when is_ngroup(a, b, c, d) and byte_size(acc) < 4 do
-    registrant_code(rest, <<acc::binary, a, b, c, d>>)
+  # fast-path 4 digits while the acc is still short, in practice there are basically no cases
+  # where the code is not 4+ digits
+  defp registrant_code(<<a, b, c, d, rest::binary>>, size, mode) when is_ngroup(a, b, c, d) and size < 4 do
+    registrant_code(rest, size + 4, mode)
   end
 
   # hit the slash: validate registrant code is non-empty
-  defp registrant_code(<<?/, rest::binary>>, acc) when byte_size(acc) >= 1 do
-    suffix(rest, acc, <<>>)
+  defp registrant_code(<<?/, rest::binary>>, size, mode) when size > 0 do
+    suffix(rest, size, mode)
   end
 
   # avoid `..` and registrant code ending with a `.`
-  defp registrant_code(<<?., c, rest::binary>>, acc) when c in ?0..?9 and byte_size(acc) >= 1 do
-    registrant_code(rest, <<acc::binary, ?., c>>)
+  defp registrant_code(<<?., c, rest::binary>>, size, mode) when c in ?0..?9 and size > 0 do
+    registrant_code(rest, size + 2, mode)
   end
 
-  defp registrant_code(<<c, rest::binary>>, acc) when c in ?0..?9 do
-    registrant_code(rest, <<acc::binary, c>>)
+  defp registrant_code(<<c, rest::binary>>, size, mode) when c in ?0..?9 do
+    registrant_code(rest, size + 1, mode)
   end
 
-  defp registrant_code(_, _), do: :error
+  defp registrant_code(_, _, _), do: :error
 
-  defp suffix(<<c, rest::binary>>, code, acc) when is_valid_suffix_byte(c) do
-    suffix(rest, code, <<acc::binary, c>>)
+  defp suffix(<<c, rest::binary>>, _size, :match) when is_valid_suffix_byte(c) do
+    validate_suffix(rest)
   end
 
-  defp suffix(<<>>, code, acc) when byte_size(acc) > 0 do
-    {:ok, code, acc}
+  defp suffix(<<c, rest::binary>>, code_size, id) when is_binary(id) and is_valid_suffix_byte(c) do
+    # the extra 4 bytes are "10." and the slash
+    prefix = binary_part(id, 0, code_size + 4)
+
+    # start with an empty acc so the compiler can use private appends
+    normalize_suffix(rest, <<>>, {prefix, lower_ascii(c)})
   end
 
   defp suffix(_, _, _), do: :error
 
-  defp format(prefix, suffix) do
-    prefix <> "/" <> fold_doi_case(suffix, <<>>)
+  defp validate_suffix(<<c, rest::binary>>) when is_valid_suffix_byte(c) do
+    validate_suffix(rest)
   end
+
+  defp validate_suffix(<<>>), do: :ok
+  defp validate_suffix(_), do: :error
+
+  # `:suffix` means prefix and suffix byte(s) are already in the acc
+  defp normalize_suffix(<<c, rest::binary>>, acc, :suffix) when is_valid_suffix_byte(c) do
+    normalize_suffix(rest, <<acc::binary, lower_ascii(c)>>, :suffix)
+  end
+
+  defp normalize_suffix(<<>>, acc, :suffix) do
+    {:ok, acc}
+  end
+
+  defp normalize_suffix(rest, acc, {prefix, first}) do
+    normalize_suffix(rest, <<acc::binary, prefix::binary, first>>, :suffix)
+  end
+
+  defp normalize_suffix(_, _, _), do: :error
 
   # lowercase A..Z only
-  defp fold_doi_case(<<c, rest::binary>>, acc) when c in ?A..?Z do
-    fold_doi_case(rest, <<acc::binary, c + 32>>)
-  end
-
-  defp fold_doi_case(<<c, rest::binary>>, acc) do
-    fold_doi_case(rest, <<acc::binary, c>>)
-  end
-
-  defp fold_doi_case(<<>>, acc) do
-    acc
-  end
+  @compile {:inline, lower_ascii: 1}
+  defp lower_ascii(c) when c in ?A..?Z, do: c + 32
+  defp lower_ascii(c), do: c
 end

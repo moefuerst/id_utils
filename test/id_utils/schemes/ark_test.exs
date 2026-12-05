@@ -16,10 +16,16 @@ defmodule IDUtils.Schemes.ARKTest do
       w_variants = "ark:67531/metadc927519/m2/1/high_res_d/971863.pdf"
       w_resolver = "https://example.org/ark:67531/metadc927519/m2/1/high_res_d/971863.pdf"
 
-      assert ARK.match?(identifier) == true
-      assert ARK.match?(w_subparts) == true
-      assert ARK.match?(w_variants) == true
-      assert ARK.match?(w_resolver) == true
+      assert ARK.match?(identifier)
+      assert ARK.match?(w_subparts)
+      assert ARK.match?(w_variants)
+      assert ARK.match?(w_resolver)
+    end
+
+    test "accepts a five-digit NAAN, preserving leading zeros" do
+      identifier = "ark:00123/name"
+
+      assert ARK.match?(identifier)
     end
 
     test "rejects a NAAN that is not 5 bytes" do
@@ -32,6 +38,14 @@ defmodule IDUtils.Schemes.ARKTest do
 
       refute ARK.match?(short)
       refute ARK.match?(tlong)
+    end
+
+    test "requires every NAAN byte to be a digit" do
+      for naan <- ["a1234", "1a234", "12a34", "123a4", "1234a", "12345x"] do
+        input = "ark:" <> naan <> "/name"
+
+        refute ARK.match?(input)
+      end
     end
 
     test "rejects names with characters not in the allowed set" do
@@ -153,6 +167,24 @@ defmodule IDUtils.Schemes.ARKTest do
       end
     end
 
+    test "requires content after ignoring hyphens and structural separators" do
+      valid = "ark:12345/-/.-/%2f.-/"
+      invalid = "ark:12345/-/.-/"
+
+      assert ARK.normalize(valid) == {:ok, "ark:12345/%2F"}
+      assert ARK.normalize(invalid) == {:error, :invalid_identifier}
+    end
+
+    test "uses the first recognized marker in a path" do
+      for prefix <- ["/collection/", "https://example.org/collection/"] do
+        valid = prefix <> "ark:12345/name"
+        invalid = prefix <> "Ark:invalid/ark:12345/name"
+
+        assert ARK.normalize(valid) == {:ok, "ark:12345/name"}
+        assert ARK.normalize(invalid) == {:error, :invalid_identifier}
+      end
+    end
+
     test "is idempotent" do
       for vector <- sampled_arks() do
         input = input(vector)
@@ -198,6 +230,15 @@ defmodule IDUtils.Schemes.ARKTest do
         assert ARK.normalize(resolver <> identifier) == {:ok, expected}
         assert ARK.normalize(expected) == {:ok, expected}
       end
+    end
+  end
+
+  test "rejects query strings when matching but strips them when normalizing" do
+    for resolver <- ["", "https://example.org/"] do
+      input = resolver <> "ark:12345/x54/name?info"
+
+      refute ARK.match?(input)
+      assert ARK.normalize(input) == {:ok, "ark:12345/x54/name"}
     end
   end
 

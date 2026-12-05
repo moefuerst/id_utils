@@ -35,7 +35,7 @@ defmodule IDUtils.Schemes.ROR do
   @impl IDUtils.Scheme
   def match?(string) when is_binary(string) do
     case parse(string) do
-      {:ok, {_id, check, decoded}} -> check == Checksum.mod_97_10(decoded)
+      {:ok, id} -> valid_checksum?(id)
       :error -> false
     end
   end
@@ -57,7 +57,7 @@ defmodule IDUtils.Schemes.ROR do
   @impl IDUtils.Scheme
   def normalize(string) when is_binary(string) do
     case parse(string) do
-      {:ok, {id, _check, _decoded}} -> {:ok, String.downcase(id)}
+      {:ok, id} -> {:ok, String.downcase(id)}
       :error -> {:error, :invalid_identifier}
     end
   end
@@ -101,11 +101,17 @@ defmodule IDUtils.Schemes.ROR do
 
   # id pattern: leading zero, 6 chars in the crockford base32 alphabet, 2 check digits
   defp ror(<<?0, a, b, c, d, e, f, x, y>> = id) when is_base(a, b, c, d, e, f) and is_check(x, y) do
-    # six base32 digits are 5 bits each, pack them into a single 30-bit integer
-    <<n::30>> = <<d(a)::5, d(b)::5, d(c)::5, d(d)::5, d(e)::5, d(f)::5>>
-
-    {:ok, {id, <<x, y>>, Integer.to_string(n)}}
+    {:ok, id}
   end
 
   defp ror(_), do: :error
+
+  defp valid_checksum?(<<?0, a, b, c, d, e, f, check::binary-size(2)>>) do
+    # six base32 digits are 5 bits each, pack them into a single 30-bit integer
+    <<n::30>> = <<d(a)::5, d(b)::5, d(c)::5, d(d)::5, d(e)::5, d(f)::5>>
+
+    check == Checksum.mod_97_10(Integer.to_string(n))
+  end
+
+  defp valid_checksum?(_), do: false
 end
