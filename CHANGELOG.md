@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
 ## [v0.1.0] – 2026-11-24
 
 ### Added
@@ -32,4 +34,5 @@ All notable changes to this project will be documented in this file.
   * Initialized project.
 
 
+[Unreleased]: https://github.com/moefuerst/id_utils/compare/v0.1.0...HEAD
 [v0.1.0]: https://github.com/moefuerst/id_utils/releases/tag/v0.1.0
