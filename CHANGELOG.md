@@ -4,11 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+  * `IDUtils.Checksum` is now considered part of the Public API of IDUtils.
+
 ### Performance
 
   * Improved scheme matching performance for `IDUtils.Schemes.ARK`, `IDUtils.Schemes.DOI`,
     `IDUtils.Schemes.Handle`, `IDUtils.Schemes.OpenAlex`, `IDUtils.Schemes.RAID`,
     `IDUtils.Schemes.ROR`, and `IDUtils.Schemes.VIAF`.
+
+### Documentation
+
+  * Documented `IDUtils.Checksum`.
+  * Various minor improvements.
 
 ### Development
 

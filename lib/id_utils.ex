@@ -6,9 +6,11 @@ defmodule IDUtils do
 
     * `IDUtils` - the high-level API (this module).
     * Scheme modules - modules that implement the `IDUtils.Scheme` behaviour, and (depending on
-      the scheme) expose additional functionality specific to a persistend identifier scheme.
+      the scheme) expose additional functionality specific to a persistent identifier scheme.
     * `IDUtils.Scheme.Catalog` - a module for managing the catalog of schemes, which you can
       extend with your own custom schemes.
+    * `IDUtils.Checksum` - a collection of algorithms for computing checksum digits commonly used
+      in various persistent identifier schemes.
 
 
   ## Examples
@@ -42,7 +44,7 @@ defmodule IDUtils do
   ### Scheme detection
 
   As you can see from the example above, if a string matches several scheme specifications,
-  `detect_schemes/1` returns them as a list where the order is meaningful:
+  `detect_schemes/2` returns them as a list where the order is meaningful:
 
   ORCID’s format is compatible with ISNI, and ORCIDs are frequently matched into corresponding
   ISNI records. However, IDUtils could establish that the given value is within the two reserved
@@ -83,9 +85,10 @@ defmodule IDUtils do
 
   > #### Valid scheme, not valid identifier {: .info}
   > Matching will only detect if an input matches an identifier *scheme,* not if it is a *valid*
-  > identifier that actually has been issued.
+  > identifier that actually has been issued. These functions are designed to sit early in a
+  > multi-step validation strategy.
 
-  Note that some schemes are very generic and will be matched on many inputs:
+  Note that some schemes are by definition very generic and will be matched on many inputs:
 
       iex> IDUtils.detect_schemes("hello /world")
       [:handle]
@@ -93,7 +96,7 @@ defmodule IDUtils do
   ### Customize schemes
 
   Functions in this module take a `:catalog` option. This allows you to remove schemes, replace
-  implementations, change matching order or extend the catalog with custom schemes.
+  implementations, change matching order, or extend the catalog with custom schemes.
 
   For example, restrict the set of schemes to check against:
 
@@ -113,6 +116,8 @@ defmodule IDUtils do
       iex> my_catalog = [custom: MyCustomScheme] |> IDUtils.Scheme.Catalog.extend()
       iex> IDUtils.detect_schemes("10.1093/annonc/mdz260.023", catalog: my_catalog)
       [:doi, :handle, :custom]
+
+  See the `IDUtils.Scheme.Catalog` module for more details.
   """
 
   alias IDUtils.Scheme.Catalog
