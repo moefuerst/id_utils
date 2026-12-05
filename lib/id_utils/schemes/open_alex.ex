@@ -100,7 +100,11 @@ defmodule IDUtils.Schemes.OpenAlex do
   defp parse("openalex:" <> rest), do: alex(rest, <<>>)
   defp parse(string), do: alex(string, <<>>)
 
-  defp alex(<<c, d, rest::binary>>, <<>> = acc) when is_id_prefix(c) and d in ?1..?9 do
+  # assume a length of prefix + 4-10 digits as per https://www.wikidata.org/wiki/Property:P10283
+  # wikidata maintains their format constraint regex to account for the range of allocated ids.
+  # this is current as of late 2026, and should be checked regularly.
+  defp alex(<<c, d, rest::binary>> = value, <<>> = acc)
+       when byte_size(value) in 5..11 and is_id_prefix(c) and d in ?1..?9 do
     digits(rest, <<acc::binary, upper(c), d>>)
   end
 
@@ -114,10 +118,7 @@ defmodule IDUtils.Schemes.OpenAlex do
     digits(rest, <<acc::binary, c>>)
   end
 
-  # assume a length of prefix + 4-10 digits as per https://www.wikidata.org/wiki/Property:P10283
-  # wikidata maintains their format constraint regex to account for the range of allocated ids.
-  # this is current as of late 2026, and should be checked regularly.
-  defp digits(<<>>, acc) when byte_size(acc) in 5..11 do
+  defp digits(<<>>, acc) do
     {:ok, acc}
   end
 

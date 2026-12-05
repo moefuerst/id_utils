@@ -45,10 +45,7 @@ defmodule IDUtils.Schemes.ARK do
   """
   @impl IDUtils.Scheme
   def match?(string) when is_binary(string) do
-    case parse(string, :validate) do
-      {:ok, _} -> true
-      :error -> false
-    end
+    parse(string, :validate) == :ok
   end
 
   @doc """
@@ -114,17 +111,20 @@ defmodule IDUtils.Schemes.ARK do
 
   defguardp is_ark_label(a, r, k) when a in [?a, ?A] and r in [?r, ?R] and k in [?k, ?K]
 
-  defguardp is_valid_byte(c)
-            when c in ?a..?z or c in ?A..?Z or c in ?0..?9 or
-                   c in [?=, ?~, ?*, ?+, ?@, ?_, ?$]
+  defguardp is_ngroup(a, b, c, d, e)
+            when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9 and e in ?0..?9
 
-  defguardp is_separator(c) when c in [?., ?/]
+  defguardp is_hex_digit(c) when c in ?0..?9 or c in ?a..?f or c in ?A..?F
+  defguardp is_hex_group(a, b) when is_hex_digit(a) and is_hex_digit(b)
 
   # discarded in normalization
   defguardp is_ignored_byte(c) when c in [?-]
 
-  defguardp is_hex_digit(c) when c in ?0..?9 or c in ?a..?f or c in ?A..?F
-  defguardp is_hex_group(a, b) when is_hex_digit(a) and is_hex_digit(b)
+  defguardp is_separator(c) when c in [?., ?/]
+
+  defguardp is_valid_byte(c)
+            when c in ?a..?z or c in ?A..?Z or c in ?0..?9 or
+                   c in [?=, ?~, ?*, ?+, ?@, ?_, ?$]
 
   defp parse("https://" <> _rest = url, mode), do: parse_ark_url(url, mode)
   defp parse("http://" <> _rest = url, mode), do: parse_ark_url(url, mode)
@@ -147,58 +147,76 @@ defmodule IDUtils.Schemes.ARK do
   defp check_uri(_uri, _validate), do: :error
 
   # find first occurence of `/ark:`, slice after
-  defp parse_uri_path(path, mode) do
-    case String.split(path, ["/ark:", "/ARK:", "/Ark:"], parts: 2) do
-      [_before, rest] -> ark(rest, mode)
-      [_no_match] -> :error
-    end
-  end
+  defp parse_uri_path("/ark:" <> rest, mode), do: ark(rest, mode)
+  defp parse_uri_path("/ARK:" <> rest, mode), do: ark(rest, mode)
+  defp parse_uri_path("/Ark:" <> rest, mode), do: ark(rest, mode)
+  defp parse_uri_path(<<_, rest::binary>>, mode), do: parse_uri_path(rest, mode)
+  defp parse_uri_path(<<>>, _mode), do: :error
 
   # discard slash from legacy label form `ark:/`
-  defp ark(<<?/, rest::binary>>, mode), do: naan(rest, <<>>, mode)
-  defp ark(rest, mode), do: naan(rest, <<>>, mode)
+  defp ark(<<?/, rest::binary>>, mode), do: naan(rest, mode)
+  defp ark(rest, mode), do: naan(rest, mode)
 
   # while per spec the naan's char repertoire is betanumeric and "implementations must support a
   # minimum naan length of 16 octets", in practice any assigned naan is currently five digits,
   # other patterns are "reserved, subject to future definition", see the ietf draft, section 2.3
-  defp naan(<<c, rest::binary>>, acc, mode) when c in ?0..?9 do
-    naan(rest, <<acc::binary, c>>, mode)
+
+  # scanner state boolean: indicates if we have seen at least one byte or escape that
+  # counts as name content
+  defp naan(<<a, b, c, d, e, ?/, rest::binary>>, :validate) when is_ngroup(a, b, c, d, e) do
+    validate_tail(rest, false)
   end
 
-  defp naan(<<?/, rest::binary>>, acc, mode) when byte_size(acc) == 5 do
-    tail(rest, acc, <<>>, nil, mode)
+  defp naan(<<a, b, c, d, e, ?/, rest::binary>>, :normalize) when is_ngroup(a, b, c, d, e) do
+    tail(rest, <<a, b, c, d, e>>, <<>>, nil)
   end
 
-  defp naan(_, _, _), do: :error
+  defp naan(_, _), do: :error
+
+  defp validate_tail(<<c, rest::binary>>, _has_name) when is_valid_byte(c) do
+    validate_tail(rest, true)
+  end
+
+  defp validate_tail(<<?%, a, b, rest::binary>>, _has_name) when is_hex_group(a, b) do
+    validate_tail(rest, true)
+  end
+
+  defp validate_tail(<<c, rest::binary>>, has_name) when is_ignored_byte(c) or is_separator(c) do
+    validate_tail(rest, has_name)
+  end
+
+  defp validate_tail(<<>>, true), do: :ok
+  defp validate_tail(_, _), do: :error
 
   # combined matching rules for name and qualifier
   # `sep` is nil or the first pending structural byte
-  defp tail(<<>>, naan, acc, _sep, _mode) do
+  defp tail(<<>>, naan, acc, _sep) do
     finish(naan, acc)
   end
 
-  defp tail(<<??, _::binary>>, naan, acc, _sep, :normalize) do
+  defp tail(<<??, _::binary>>, naan, acc, _sep) do
     finish(naan, acc)
   end
 
-  defp tail(<<?%, a, b, rest::binary>>, naan, acc, sep, mode) when is_hex_group(a, b) do
-    tail(rest, naan, <<flush(acc, sep)::binary, ?%, upper(a), upper(b)>>, nil, mode)
+  defp tail(<<?%, a, b, rest::binary>>, naan, acc, sep) when is_hex_group(a, b) do
+    tail(rest, naan, <<flush(acc, sep)::binary, ?%, upper(a), upper(b)>>, nil)
   end
 
-  defp tail(<<c, rest::binary>>, naan, acc, sep, mode) when is_ignored_byte(c) do
-    tail(rest, naan, acc, sep, mode)
+  defp tail(<<c, rest::binary>>, naan, acc, sep) when is_ignored_byte(c) do
+    tail(rest, naan, acc, sep)
   end
 
-  defp tail(<<c, rest::binary>>, naan, acc, sep, mode) when is_separator(c) do
+  defp tail(<<c, rest::binary>>, naan, acc, sep) when is_separator(c) do
     sep = if sep == nil and acc != <<>>, do: c, else: sep
-    tail(rest, naan, acc, sep, mode)
+
+    tail(rest, naan, acc, sep)
   end
 
-  defp tail(<<c, rest::binary>>, naan, acc, sep, mode) when is_valid_byte(c) do
-    tail(rest, naan, <<flush(acc, sep)::binary, c>>, nil, mode)
+  defp tail(<<c, rest::binary>>, naan, acc, sep) when is_valid_byte(c) do
+    tail(rest, naan, <<flush(acc, sep)::binary, c>>, nil)
   end
 
-  defp tail(_, _, _, _, _), do: :error
+  defp tail(_, _, _, _), do: :error
 
   defp finish(_naan, <<>>), do: :error
 
