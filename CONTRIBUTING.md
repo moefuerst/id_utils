@@ -2,7 +2,7 @@
 
 Feedback, bug reports, feature requests, and other contributions are most welcome. 
 
-- To contribute updates, fixes or new features please fork and open a pull-request against `main.
+- To contribute updates, fixes or new features please fork and open a pull-request against `main`.
 - Please open an [Issue](https://github.com/moefuerst/id_utils/issues) first if your change is 
   larger in scope.
 - Please use [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/), this allows 

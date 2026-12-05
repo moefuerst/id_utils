@@ -1,6 +1,20 @@
 defmodule IDUtils.Checksum do
-  @moduledoc false
-  # Shared checksum algorithms for identifier schemes.
+  @moduledoc """
+  Checksum algorithms for identifier schemes.
+
+  This module provides implementations of checksum algorithms used to compute or validate checksum
+  digits common in various persistent identifier schemes.
+
+  ## Examples
+
+  Validate a NOID identifier using the Noid Check Digit Algorithm (NCDA):
+
+      iex> id = "13030/xf93gt2q"
+      iex> {payload, check_char} = String.split_at(id, -1)
+      {"13030/xf93gt2", "q"}
+      iex> IDUtils.Checksum.ncda(payload) == check_char
+      true
+  """
 
   @betanumeric "0123456789bcdfghjkmnpqrstvwxz"
   @betanumeric_ordinals @betanumeric
@@ -8,10 +22,12 @@ defmodule IDUtils.Checksum do
                         |> Enum.with_index()
                         |> Map.new()
 
-  # Internal API
+  # Public API
 
   @doc """
   Computes an ISO 7064 MOD 11-2 check digit.
+
+  Used in schemes such as ISNI or ORCID.
 
   This function expects a string of digits, excluding the check digit and separators.
 
@@ -69,8 +85,8 @@ defmodule IDUtils.Checksum do
   Weights are derived from the input length. For an `n`-digit payload, weights descend from `n +
   1` to `2`. Unlike `mod_11_weighted/1`, the check digit is the weighted sum modulo 11 itself, not
   its complement, so it does not satisfy a "sum including the check character is divisible by 11"
-  rule. Used by pre-GND SWD and GKD numbers (See
-  ["Prüfziffernberechnung"](https://wiki.dnb.de/spaces/ILTIS/pages/48139522/Prüfziffernberechnung).
+  rule. Used by pre-GND SWD and GKD numbers (see
+  ["Prüfziffernberechnung"](https://wiki.dnb.de/spaces/ILTIS/pages/48139522/Prüfziffernberechnung)).
 
   This function expects a string of digits, excluding the check character and separators. Callers
   own length validation.
@@ -99,6 +115,8 @@ defmodule IDUtils.Checksum do
   @doc """
   Computes an ISO 7064 MOD 97-10 check digit pair.
 
+  Used in schemes such as ROR.
+
   This function expects a string of digits, excluding the check digits.
 
   ## Examples
@@ -118,10 +136,12 @@ defmodule IDUtils.Checksum do
   @doc """
   Computes a NCDA weighted MOD 29 check character.
 
+  The Noid Check Digit Algorithm (NCDA) was developed by John A. Kunze as part of the NOID
+  project. Widely used with the ARK scheme, sometimes also with Handle or DOI.
+
   This function expects an identifier string exactly as written including separators, excluding
   the check character. Characters outside the NOID betanumeric character repertoire (such as `/`)
   contribute zero to the sum but still count toward position, so removing them changes the result.
-  Widely used with the ARK scheme, sometimes also with Handle or DOI.
 
   ## Examples
 
