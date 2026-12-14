@@ -72,6 +72,23 @@ defmodule IDUtils.Schemes.ARK do
   end
 
   @doc """
+  Builds a CURIE for the given ARK.
+
+  Most users will not need this function most of the time. Since an ARK's canonical form already
+  has a CURIE shape, no transformation is needed. Use the output of `normalize/1` directly.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.ARK.build_curie("ark:12345/x6np1wh8k")
+      {:ok, "ark:12345/x6np1wh8k"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(ark) when is_binary(ark) do
+    {:ok, ark}
+  end
+
+  @doc """
   Builds a URI for the given ARK.
 
   For compact ARKs, the N2T resolver is used. If the ARK is passed as a URL string, it is parsed

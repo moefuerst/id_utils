@@ -23,7 +23,7 @@ defmodule IDUtils.Scheme do
             when identifier: binary(), canonical: binary(), reason: term()
 
   @doc """
-  Builds a URI from the canonical form.
+  Builds a URI type from the canonical form.
 
   Implementations expect the input to be an identifier in its canonical form. Not all schemes have
   a URI representation, this callback is only implemented by schemes that support it.
@@ -31,5 +31,16 @@ defmodule IDUtils.Scheme do
   @callback build_uri(canonical) :: {:ok, URI.t()} | {:error, reason}
             when canonical: binary(), reason: term()
 
-  @optional_callbacks build_uri: 1
+  @doc """
+  Builds a Compact URI (CURIE) string from the canonical form.
+
+  Implementations expect the input to be an identifier in its canonical form. Not all schemes have
+  a CURIE representation, this callback is only implemented by schemes that support it.
+  """
+  @doc since: "0.2.0"
+  @callback build_curie(canonical) :: {:ok, binary()} | {:error, reason}
+            when canonical: binary(), reason: term()
+
+  @optional_callbacks build_uri: 1,
+                      build_curie: 1
 end

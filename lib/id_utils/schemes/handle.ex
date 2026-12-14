@@ -8,6 +8,7 @@ defmodule IDUtils.Schemes.Handle do
   @behaviour IDUtils.Scheme
 
   @resolver "https://hdl.handle.net/"
+  @curie_prefix "hdl:"
 
   # Public API
 
@@ -120,7 +121,23 @@ defmodule IDUtils.Schemes.Handle do
   end
 
   @doc """
+  Builds a CURIE for the given Handle.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.Handle.build_curie("10013/epic.10033")
+      {:ok, "hdl:10013/epic.10033"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(handle) when is_binary(handle) do
+    {:ok, @curie_prefix <> handle}
+  end
+
+  @doc """
   Builds a URI for the given Handle.
+
+  This function uses the Handle.Net Registry resolver.
 
   ## Examples
 

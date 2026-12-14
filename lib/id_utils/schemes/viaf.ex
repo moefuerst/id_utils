@@ -8,6 +8,7 @@ defmodule IDUtils.Schemes.VIAF do
   @behaviour IDUtils.Scheme
 
   @resolver "https://viaf.org/viaf/"
+  @curie_prefix "viaf:"
 
   # Public API
 
@@ -77,6 +78,20 @@ defmodule IDUtils.Schemes.VIAF do
       {:ok, id} -> {:ok, id}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given VIAF ID.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.VIAF.build_curie("238999862")
+      {:ok, "viaf:238999862"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(id) when is_binary(id) do
+    {:ok, @curie_prefix <> id}
   end
 
   @doc """

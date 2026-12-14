@@ -10,6 +10,7 @@ defmodule IDUtils.Schemes.ROR do
   alias IDUtils.Checksum
 
   @resolver "https://ror.org/"
+  @curie_prefix "ror:"
 
   @crockford_base_32 ~c"0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
@@ -60,6 +61,20 @@ defmodule IDUtils.Schemes.ROR do
       {:ok, id} -> {:ok, String.downcase(id)}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given ROR.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.ROR.build_curie("02s376052")
+      {:ok, "ror:02s376052"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(ror) when is_binary(ror) do
+    {:ok, @curie_prefix <> ror}
   end
 
   @doc """
