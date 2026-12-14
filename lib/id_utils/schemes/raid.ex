@@ -19,6 +19,7 @@ defmodule IDUtils.Schemes.RAID do
   alias IDUtils.Schemes.DOI
 
   @resolver "https://raid.org/"
+  @curie_prefix "raid:"
 
   # Public API
 
@@ -81,6 +82,20 @@ defmodule IDUtils.Schemes.RAID do
     string
     |> strip_prefix()
     |> DOI.normalize()
+  end
+
+  @doc """
+  Builds a CURIE for the given RAID.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.RAID.build_curie("10.1234/abc123")
+      {:ok, "raid:10.1234/abc123"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(raid) when is_binary(raid) do
+    {:ok, @curie_prefix <> raid}
   end
 
   @doc """

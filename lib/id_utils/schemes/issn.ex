@@ -9,6 +9,8 @@ defmodule IDUtils.Schemes.ISSN do
 
   alias IDUtils.Checksum
 
+  @curie_prefix "issn:"
+
   # Callbacks
 
   @doc """
@@ -56,6 +58,19 @@ defmodule IDUtils.Schemes.ISSN do
       {:ok, digits} -> {:ok, format(digits)}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given ISSN.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.ISSN.build_curie("2049-3630")
+      {:ok, "issn:2049-3630"}
+  """
+  @impl IDUtils.Scheme
+  def build_curie(pmid) when is_binary(pmid) do
+    {:ok, @curie_prefix <> pmid}
   end
 
   # Private helpers

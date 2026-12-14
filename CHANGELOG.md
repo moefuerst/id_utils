@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+  * Added callback `build_curie/1` to build a CURIE-representation of an identifier to the 
+    `IDUtils.Scheme` behaviour.
+
 ### Changed
 
   * `IDUtils.Checksum` is now considered part of the Public API of IDUtils.

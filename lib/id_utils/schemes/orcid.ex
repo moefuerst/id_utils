@@ -18,6 +18,7 @@ defmodule IDUtils.Schemes.ORCID do
   alias IDUtils.Schemes.ISNI
 
   @resolver "https://orcid.org/"
+  @curie_prefix "orcid:"
 
   # Valid ORCID ISNI block ranges
   @original_block 15_000_000..35_000_000
@@ -79,6 +80,20 @@ defmodule IDUtils.Schemes.ORCID do
       {:ok, digits} -> {:ok, format(digits)}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given ORCID.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.ORCID.build_curie("0000-0002-1825-0097")
+      {:ok, "orcid:0000-0002-1825-0097"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(orcid) when is_binary(orcid) do
+    {:ok, @curie_prefix <> orcid}
   end
 
   @doc """

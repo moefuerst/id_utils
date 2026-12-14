@@ -67,6 +67,19 @@ Alternatively, a `devcontainer.json` spec file is provided for use with tools su
 [dev containers](https://containers.dev).
 
 
+## Documentation
+
+The project documentation is [available via HexDocs](https://id-utils.hexdocs.pm).
+
+To generate it locally, run:
+
+```bash
+mix docs
+```
+
+You can then open `doc/index.html` in your browser.
+
+
 ## Tests
 
 ```bash

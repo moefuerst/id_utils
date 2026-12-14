@@ -10,6 +10,7 @@ defmodule IDUtils.Schemes.GND do
   alias IDUtils.Checksum
 
   @resolver "https://d-nb.info/gnd/"
+  @curie_prefix "gnd:"
 
   # Public API
 
@@ -83,6 +84,20 @@ defmodule IDUtils.Schemes.GND do
       {:ok, {:mod_11_weighted_direct, base, check}} -> {:ok, <<base::binary, ?-, check::binary>>}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given GND.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.GND.build_curie("119404923")
+      {:ok, "gnd:119404923"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(gnd) when is_binary(gnd) do
+    {:ok, @curie_prefix <> gnd}
   end
 
   @doc """

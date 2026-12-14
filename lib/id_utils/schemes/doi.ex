@@ -23,6 +23,7 @@ defmodule IDUtils.Schemes.DOI do
   @behaviour IDUtils.Scheme
 
   @resolver "https://doi.org/"
+  @curie_prefix "doi:"
 
   # Callbacks
 
@@ -68,6 +69,20 @@ defmodule IDUtils.Schemes.DOI do
       {:ok, doi} -> {:ok, doi}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given DOI.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.DOI.build_curie("10.1234/abc123")
+      {:ok, "doi:10.1234/abc123"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(doi) when is_binary(doi) do
+    {:ok, @curie_prefix <> doi}
   end
 
   @doc """

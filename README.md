@@ -25,6 +25,16 @@ iex> IDUtils.detect_schemes("urn:doi:10.1093/annonc/mdz260.023")
 [:doi, :handle, :urn]
 ```
 
+Format as Compact URI (CURIE)/compact identifier:
+
+```elixir
+iex> IDUtils.to_curie("12082125", :pmid)
+{:ok, "pubmed:12082125"}
+
+iex> IDUtils.to_curie("10.5802/crmath.827", :doi, safe_syntax: true)
+{:ok, "[doi:10.5802/crmath.827]"}
+```
+
 Create links for resolvable identifiers:
 
 ```elixir
@@ -35,10 +45,22 @@ iex> IDUtils.to_uri("10.5281/zenodo.15293455", :doi)
 {:ok, %URI{scheme: "https", host: "doi.org", path: "/10.5281/zenodo.15293455", port: 443}}
 ```
 
-Supported Schemes: ARK, DOI, GND, Handle, ISNI, ISSN, OpenAlex ID, ORCID, RAID, ROR, URL, URN, 
-VIAF.
+Implementations for checksum algorithms common in various persistent identifier schemes:
+
+```elixir
+iex> id = "13030/xf93gt2q"
+iex> {payload, check_char} = String.split_at(id, -1)
+{"13030/xf93gt2", "q"}
+iex> IDUtils.Checksum.ncda(payload) == check_char
+true
+```
+
+Supported Schemes: ARK, DOI, GND, Handle, ISNI, ISSN, OpenAlex ID, ORCID, PMCID, PMID, RAID, ROR, 
+URL, URN, VIAF.
 
 Extendable: Implement the `IDUtils.Scheme` behaviour for your custom schemes.
+
+See the [Documentation](https://id-utils.hexdocs.pm/IDUtils.html) for more details.
 
 
 ## 🚧 Status
@@ -65,14 +87,6 @@ IDUtils is dependency-free and does not require any additional libraries.
 ## Documentation
 
 The project documentation is [available via HexDocs](https://id-utils.hexdocs.pm).
-
-To generate it locally, run:
-
-```bash
-mix docs
-```
-
-You can then open `doc/index.html` in your browser.
 
 
 ## Contributing

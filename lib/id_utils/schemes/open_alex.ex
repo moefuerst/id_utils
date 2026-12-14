@@ -9,6 +9,7 @@ defmodule IDUtils.Schemes.OpenAlex do
   @behaviour IDUtils.Scheme
 
   @resolver "https://openalex.org/"
+  @curie_prefix "openalex:"
 
   # indicates the type: work, author, source, institution, topic, keyword, publisher, funder,
   # award; concept (legacy/deprecated)
@@ -61,6 +62,20 @@ defmodule IDUtils.Schemes.OpenAlex do
       {:ok, id} -> {:ok, id}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given OpenAlex ID.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.OpenAlex.build_curie("W2104101804")
+      {:ok, "openalex:W2104101804"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(id) when is_binary(id) do
+    {:ok, @curie_prefix <> id}
   end
 
   @doc """

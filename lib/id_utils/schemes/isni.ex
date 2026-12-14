@@ -10,6 +10,7 @@ defmodule IDUtils.Schemes.ISNI do
   alias IDUtils.Checksum
 
   @resolver "https://isni.org/isni/"
+  @curie_prefix "isni:"
 
   # Public API
 
@@ -79,6 +80,20 @@ defmodule IDUtils.Schemes.ISNI do
       {:ok, digits} -> {:ok, digits}
       :error -> {:error, :invalid_identifier}
     end
+  end
+
+  @doc """
+  Builds a CURIE for the given ISNI.
+
+  ## Examples
+
+      iex> IDUtils.Schemes.ISNI.build_curie("000000012146438X")
+      {:ok, "isni:000000012146438X"}
+  """
+  @doc since: "0.2.0"
+  @impl IDUtils.Scheme
+  def build_curie(isni) when is_binary(isni) do
+    {:ok, @curie_prefix <> isni}
   end
 
   @doc """
