@@ -10,11 +10,13 @@ defmodule IDUtils.Scheme.Catalog do
     raid: IDUtils.Schemes.RAID,
     handle: IDUtils.Schemes.Handle,
     urn: IDUtils.Schemes.URN,
+    pmcid: IDUtils.Schemes.PMCID,
     issn: IDUtils.Schemes.ISSN,
     orcid: IDUtils.Schemes.ORCID,
     isni: IDUtils.Schemes.ISNI,
     gnd: IDUtils.Schemes.GND,
     ror: IDUtils.Schemes.ROR,
+    pmid: IDUtils.Schemes.PMID,
     viaf: IDUtils.Schemes.VIAF,
     openalex: IDUtils.Schemes.OpenAlex,
     url: IDUtils.Schemes.URL

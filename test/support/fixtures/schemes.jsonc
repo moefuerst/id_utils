@@ -453,10 +453,11 @@
   {
     "input": "12082125",
     "matches": [
-      "pmid"
+      "pmid",
+      "viaf"
     ],
     "canonical": "12082125",
-    "url": "http://pubmed.ncbi.nlm.nih.gov/12082125/"
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12082125"
   },
   {
     "input": "pmid:12082125",
@@ -464,7 +465,7 @@
       "pmid"
     ],
     "canonical": "12082125",
-    "url": "http://pubmed.ncbi.nlm.nih.gov/12082125/"
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12082125"
   },
   {
     "input": "https://pubmed.ncbi.nlm.nih.gov/12082125",
@@ -473,16 +474,16 @@
       "url"
     ],
     "canonical": "12082125",
-    "url": "http://pubmed.ncbi.nlm.nih.gov/12082125/"
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12082125"
   },
   {
-    "input": "https://pubmed.ncbi.nlm.nih.gov/12082125/",
+    "input": "http://pubmed.ncbi.nlm.nih.gov/12082125/",
     "matches": [
       "pmid",
       "url"
     ],
     "canonical": "12082125",
-    "url": "http://pubmed.ncbi.nlm.nih.gov/12082125/"
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12082125"
   },
   {
     "input": "http://purl.oclc.org/foo/bar",
@@ -523,8 +524,17 @@
     "matches": [
       "pmcid"
     ],
-    "canonical": null,
-    "url": "http://pmc.ncbi.nlm.nih.gov/articles/PMC2631623/"
+    "canonical": "PMC2631623",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2631623"
+  },
+  {
+    "input": "http://pmc.ncbi.nlm.nih.gov/articles/PMC2631623/",
+    "matches": [
+      "pmcid",
+      "url"
+    ],
+    "canonical": "PMC2631623",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2631623"
   },
   {
     "input": "2011ApJS..192...18K",

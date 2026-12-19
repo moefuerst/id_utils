@@ -29,7 +29,7 @@ defmodule IDUtils.Scheme.DisambiguationTest do
 
     property "unrelated matches retain their order" do
       check all(schemes <- scheme_list(), value <- value()) do
-        supressed = [:url, :issn, :handle, :raid, :urn, :gnd, :viaf]
+        supressed = [:url, :issn, :handle, :raid, :urn, :gnd, :viaf, :pmid]
 
         result = Disambiguation.apply(schemes, value)
 
@@ -84,6 +84,33 @@ defmodule IDUtils.Scheme.DisambiguationTest do
       result = Disambiguation.apply(schemes, value)
 
       assert result == [:doi, :raid]
+    end
+
+    test "URN matches supress Handle matches" do
+      value = "urn:nbn:example/path"
+      schemes = [:handle, :urn]
+
+      result = Disambiguation.apply(schemes, value)
+
+      assert result == [:urn]
+    end
+
+    test "URN matches don't supress Handle matches for DOI URNs" do
+      value = "urn:doi:10.1234/abc123"
+      schemes = [:doi, :handle, :urn]
+
+      result = Disambiguation.apply(schemes, value)
+
+      assert result == [:doi, :handle, :urn]
+    end
+
+    test "URN matches don't supress Handle matches for HDL URNs" do
+      value = "urn:hdl:10.1234/abc123"
+      schemes = [:handle, :urn]
+
+      result = Disambiguation.apply(schemes, value)
+
+      assert result == [:handle, :urn]
     end
   end
 
