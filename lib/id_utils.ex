@@ -74,18 +74,18 @@ defmodule IDUtils do
       iex> IDUtils.detect_schemes("https://gallica.bnf.fr/ark:/12148/bpt6k103110n")
       [:ark, :url]
 
-  normalize to the same compact ARK:
+  normalize to the same shape:
 
       iex> IDUtils.normalize("ark:/12148/bpt6k103110n", :ark)
-      {:ok, "ark:12148/bpt6k103110n"}
+      {:ok, "12148/bpt6k103110n"}
 
       iex> IDUtils.normalize("https://gallica.bnf.fr/ark:/12148/bpt6k103110n", :ark)
-      {:ok, "ark:12148/bpt6k103110n"}
+      {:ok, "12148/bpt6k103110n"}
 
-  Building an URL string from the compact ARK will use the `n2t.net` resolver, which might not
-  be what you want (see the `IDUtils.Schemes.ARK` module):
+  Building an URL string from the bare ARK will use the `n2t.net` resolver, which might not be
+  what you want (see the `IDUtils.Schemes.ARK` module):
 
-      iex> IDUtils.to_url("ark:12148/bpt6k103110n", :ark)
+      iex> IDUtils.to_url("12148/bpt6k103110n", :ark)
       {:ok, "https://n2t.net/ark:12148/bpt6k103110n"}
 
   > #### Valid scheme, not valid identifier {: .info}
@@ -199,7 +199,7 @@ defmodule IDUtils do
       {:ok, "0000-0002-9079-593X"}
 
       iex> IDUtils.normalize("http://www.lagrandecollecte.fr/ark:/12148/btv1b10100333n.image", :ark)
-      {:ok, "ark:12148/btv1b10100333n.image"}
+      {:ok, "12148/btv1b10100333n.image"}
   """
   @spec normalize(String.t(), atom(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def normalize(<<_::utf8, _::binary>> = value, scheme, opts \\ []) do
