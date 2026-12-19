@@ -21,10 +21,12 @@ defmodule IDUtils.Scheme.Disambiguation do
     ],
     isni: [
       :gnd,
+      :pmid,
       {:handle, &ISNI.prefix?/1}
     ],
     orcid: [
-      :gnd
+      :gnd,
+      :pmid
     ],
     issn: [
       :gnd,
@@ -41,6 +43,9 @@ defmodule IDUtils.Scheme.Disambiguation do
     ],
     viaf: [
       {:handle, &VIAF.prefix?/1}
+    ],
+    urn: [
+      {:handle, &__MODULE__.no_doi_urn?/1}
     ]
   }
 
@@ -71,6 +76,11 @@ defmodule IDUtils.Scheme.Disambiguation do
 
   @doc false
   def no_raid_prefix?(value), do: not RAID.prefix?(value)
+
+  @doc false
+  def no_doi_urn?("urn:hdl:" <> _rest), do: false
+  def no_doi_urn?("urn:doi:" <> _rest), do: false
+  def no_doi_urn?(_value), do: true
 
   # Private helpers
 
