@@ -8,6 +8,8 @@ defmodule IDUtils.Schemes.OpenAlex do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   @resolver "https://openalex.org/"
   @curie_prefix "openalex:"
 
@@ -99,18 +101,18 @@ defmodule IDUtils.Schemes.OpenAlex do
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9 and
                    e in ?0..?9 and f in ?0..?9
 
-  defp parse(@resolver <> "works/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "authors/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "sources/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "institutions/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "topics/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "keywords/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "publishers/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "funders/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "awards/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> "concepts/" <> rest), do: alex(rest, <<>>)
-  defp parse(@resolver <> rest), do: alex(rest, <<>>)
-  defp parse("http://openalex.org/" <> rest), do: alex(rest, <<>>)
+  defp parse(@resolver <> "works/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "authors/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "sources/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "institutions/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "topics/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "keywords/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "publishers/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "funders/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "awards/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> "concepts/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse(@resolver <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  defp parse("http://openalex.org/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
   defp parse("openalex: " <> rest), do: alex(rest, <<>>)
   defp parse("openalex:" <> rest), do: alex(rest, <<>>)
   defp parse(string), do: alex(string, <<>>)

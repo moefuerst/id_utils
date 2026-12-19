@@ -14,6 +14,8 @@ defmodule IDUtils.Schemes.ORCID do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   alias IDUtils.Checksum
   alias IDUtils.Schemes.ISNI
 
@@ -114,9 +116,9 @@ defmodule IDUtils.Schemes.ORCID do
   defguardp is_orcid_label(o, r, c, i, d)
             when o in [?o, ?O] and r in [?r, ?R] and c in [?c, ?C] and i in [?i, ?I] and d in [?d, ?D]
 
-  defp parse(@resolver <> rest), do: orcid(rest)
-  defp parse("http://orcid.org/" <> rest), do: orcid(rest)
-  defp parse("orcid.org/" <> rest), do: orcid(rest)
+  defp parse(@resolver <> rest), do: orcid(strip_trailing_slash(rest))
+  defp parse("http://orcid.org/" <> rest), do: orcid(strip_trailing_slash(rest))
+  defp parse("orcid.org/" <> rest), do: orcid(strip_trailing_slash(rest))
   defp parse(<<o, r, c, i, d, ":", ?\s, rest::binary>>) when is_orcid_label(o, r, c, i, d), do: orcid(rest)
   defp parse(<<o, r, c, i, d, ":", rest::binary>>) when is_orcid_label(o, r, c, i, d), do: orcid(rest)
   defp parse(string), do: orcid(string)

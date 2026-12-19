@@ -7,6 +7,8 @@ defmodule IDUtils.Schemes.ISNI do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   alias IDUtils.Checksum
 
   @resolver "https://isni.org/isni/"
@@ -124,12 +126,12 @@ defmodule IDUtils.Schemes.ISNI do
   defguardp is_separator(c)
             when c in [?-, ?\s]
 
-  defp strip_prefix("https://isni.org/isni/" <> rest), do: rest
-  defp strip_prefix("https://isni.org/" <> rest), do: rest
-  defp strip_prefix("http://www.isni.org/isni/" <> rest), do: rest
-  defp strip_prefix("http://isni.org/isni/" <> rest), do: rest
-  defp strip_prefix("isni.org/isni/" <> rest), do: rest
-  defp strip_prefix("isni.org/" <> rest), do: rest
+  defp strip_prefix(@resolver <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("https://isni.org/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("http://www.isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("http://isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("isni.org/" <> rest), do: strip_trailing_slash(rest)
   defp strip_prefix("isni: " <> rest), do: rest
   defp strip_prefix("isni:" <> rest), do: rest
   defp strip_prefix("ISN:" <> rest), do: rest

@@ -7,6 +7,8 @@ defmodule IDUtils.Schemes.ROR do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   alias IDUtils.Checksum
 
   @resolver "https://ror.org/"
@@ -109,9 +111,9 @@ defmodule IDUtils.Schemes.ROR do
     end
   end
 
-  defp parse(@resolver <> rest), do: ror(rest)
-  defp parse("http://ror.org/" <> rest), do: ror(rest)
-  defp parse("ror.org/" <> rest), do: ror(rest)
+  defp parse(@resolver <> rest), do: ror(strip_trailing_slash(rest))
+  defp parse("http://ror.org/" <> rest), do: ror(strip_trailing_slash(rest))
+  defp parse("ror.org/" <> rest), do: ror(strip_trailing_slash(rest))
   defp parse(string), do: ror(string)
 
   # id pattern: leading zero, 6 chars in the crockford base32 alphabet, 2 check digits
