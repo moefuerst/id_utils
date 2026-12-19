@@ -7,6 +7,8 @@ defmodule IDUtils.Schemes.VIAF do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   @resolver "https://viaf.org/viaf/"
   @curie_prefix "viaf:"
 
@@ -118,9 +120,9 @@ defmodule IDUtils.Schemes.VIAF do
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9 and
                    e in ?0..?9 and f in ?0..?9 and g in ?0..?9
 
-  defp strip_prefix("https://viaf.org/viaf/" <> rest), do: rest
-  defp strip_prefix("http://www.viaf.org/viaf/" <> rest), do: rest
-  defp strip_prefix("http://viaf.org/viaf/" <> rest), do: rest
+  defp strip_prefix(@resolver <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("http://www.viaf.org/viaf/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("http://viaf.org/viaf/" <> rest), do: strip_trailing_slash(rest)
   defp strip_prefix("viaf: " <> rest), do: rest
   defp strip_prefix("viaf:" <> rest), do: rest
   defp strip_prefix("VIAF: " <> rest), do: rest

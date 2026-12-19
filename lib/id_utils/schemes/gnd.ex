@@ -7,6 +7,8 @@ defmodule IDUtils.Schemes.GND do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
+
   alias IDUtils.Checksum
 
   @resolver "https://d-nb.info/gnd/"
@@ -126,9 +128,9 @@ defmodule IDUtils.Schemes.GND do
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9 and e in ?0..?9 and
                    f in ?0..?9 and g in ?0..?9
 
-  defp strip_prefix("http://d-nb.info/gnd/" <> rest), do: rest
-  defp strip_prefix("https://d-nb.info/gnd/" <> rest), do: rest
-  defp strip_prefix("https://lobid.org/gnd/" <> rest), do: rest
+  defp strip_prefix(@resolver <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("http://d-nb.info/gnd/" <> rest), do: strip_trailing_slash(rest)
+  defp strip_prefix("https://lobid.org/gnd/" <> rest), do: strip_trailing_slash(rest)
   defp strip_prefix("gnd: " <> rest), do: rest
   defp strip_prefix("gnd:" <> rest), do: rest
   defp strip_prefix("gnd/" <> rest), do: rest
