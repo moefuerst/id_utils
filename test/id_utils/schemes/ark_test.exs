@@ -109,22 +109,16 @@ defmodule IDUtils.Schemes.ARKTest do
   end
 
   describe "normalize/1" do
-    test "strips resolver cover and returns the compact ARK" do
+    test "strips resolver cover and label and returns the bare ID" do
       result = ARK.normalize("https://example.org/ark:12345/x54xz321/s3/f8.05v.tiff")
 
-      assert result == {:ok, "ark:12345/x54xz321/s3/f8.05v.tiff"}
-    end
-
-    test "removes legacy trailing slash label form from the bow" do
-      result = ARK.normalize("ark:/12345/x54xz321")
-
-      assert result == {:ok, "ark:12345/x54xz321"}
+      assert result == {:ok, "12345/x54xz321/s3/f8.05v.tiff"}
     end
 
     test "removes the identity inert hyphens" do
       result = ARK.normalize("ark:12345/141e86dc-d396-4e59-bbc2-4c3bf5326152")
 
-      assert result == {:ok, "ark:12345/141e86dcd3964e59bbc24c3bf5326152"}
+      assert result == {:ok, "12345/141e86dcd3964e59bbc24c3bf5326152"}
     end
 
     test "removes query strings" do
@@ -133,7 +127,7 @@ defmodule IDUtils.Schemes.ARKTest do
           resolver <- ["", "https://example.org/"],
           query <- ["?", "?info", "?next=ark:54321/other"] do
         input = resolver <> identifier <> qualifier <> query
-        expected = "ark:12345/x54" <> qualifier
+        expected = "12345/x54" <> qualifier
 
         {:ok, result} = ARK.normalize(input)
 
@@ -152,13 +146,13 @@ defmodule IDUtils.Schemes.ARKTest do
 
     test "collapses structural noise" do
       for {identifier, expected} <- [
-            {"ark:12345/./c2.pdf", "ark:12345/c2.pdf"},
-            {"ark:12345/x..54", "ark:12345/x.54"},
-            {"ark:12345/a.-.b", "ark:12345/a.b"},
-            {"ark:12345/x54//c2.pdf", "ark:12345/x54/c2.pdf"},
-            {"ark:12345/x54/c2..pdf", "ark:12345/x54/c2.pdf"},
-            {"ark:12345/x54/c2//file.pdf", "ark:12345/x54/c2/file.pdf"},
-            {"ark:12345/x54//c2..pdf", "ark:12345/x54/c2.pdf"}
+            {"ark:12345/./c2.pdf", "12345/c2.pdf"},
+            {"ark:12345/x..54", "12345/x.54"},
+            {"ark:12345/a.-.b", "12345/a.b"},
+            {"ark:12345/x54//c2.pdf", "12345/x54/c2.pdf"},
+            {"ark:12345/x54/c2..pdf", "12345/x54/c2.pdf"},
+            {"ark:12345/x54/c2//file.pdf", "12345/x54/c2/file.pdf"},
+            {"ark:12345/x54//c2..pdf", "12345/x54/c2.pdf"}
           ],
           resolver <- ["", "https://example.org/"] do
         input = resolver <> identifier
@@ -171,7 +165,7 @@ defmodule IDUtils.Schemes.ARKTest do
       valid = "ark:12345/-/.-/%2f.-/"
       invalid = "ark:12345/-/.-/"
 
-      assert ARK.normalize(valid) == {:ok, "ark:12345/%2F"}
+      assert ARK.normalize(valid) == {:ok, "12345/%2F"}
       assert ARK.normalize(invalid) == {:error, :invalid_identifier}
     end
 
@@ -180,9 +174,23 @@ defmodule IDUtils.Schemes.ARKTest do
         valid = prefix <> "ark:12345/name"
         invalid = prefix <> "Ark:invalid/ark:12345/name"
 
-        assert ARK.normalize(valid) == {:ok, "ark:12345/name"}
+        assert ARK.normalize(valid) == {:ok, "12345/name"}
         assert ARK.normalize(invalid) == {:error, :invalid_identifier}
       end
+    end
+
+    test "removes legacy trailing slash label form from the bow" do
+      result = ARK.normalize("ark:/12345/x54xz321")
+
+      assert result == {:ok, "12345/x54xz321"}
+    end
+
+    test "normalizes an unlabeled ARK" do
+      # will not match because there is no "ark:" label
+      refute ARK.match?("12345/x54")
+
+      assert ARK.normalize("12345/x-54") == {:ok, "12345/x54"}
+      assert ARK.normalize("12345/") == {:error, :invalid_identifier}
     end
 
     test "is idempotent" do
@@ -220,9 +228,9 @@ defmodule IDUtils.Schemes.ARKTest do
             {"%3fabc", "%3Fabc"},
             {"x%252fabc", "x%252fabc"}
           ],
-          prefix <- ["ark:12345/", "ark:12345/name/"],
+          prefix <- ["12345/", "12345/name/"],
           resolver <- ["", "https://example.org/"] do
-        identifier = prefix <> name
+        identifier = "ark:" <> prefix <> name
 
         expected = prefix <> expected_name
 
@@ -238,7 +246,7 @@ defmodule IDUtils.Schemes.ARKTest do
       input = resolver <> "ark:12345/x54/name?info"
 
       refute ARK.match?(input)
-      assert ARK.normalize(input) == {:ok, "ark:12345/x54/name"}
+      assert ARK.normalize(input) == {:ok, "12345/x54/name"}
     end
   end
 

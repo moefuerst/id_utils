@@ -7,9 +7,10 @@ defmodule IDUtils.Schemes.ARK do
 
   @behaviour IDUtils.Scheme
 
-  @resolver "https://n2t.net/"
-
   @label "ark:"
+
+  @resolver "https://n2t.net/"
+  @curie_prefix @label
 
   # Public API
 
@@ -54,19 +55,19 @@ defmodule IDUtils.Schemes.ARK do
   ## Examples
 
       iex> IDUtils.Schemes.ARK.normalize("ark:/12345/x6np1wh8k")
-      {:ok, "ark:12345/x6np1wh8k"}
+      {:ok, "12345/x6np1wh8k"}
 
       iex> IDUtils.Schemes.ARK.normalize("ark:12345/x6np1wh8k/ms/971863.pdf")
-      {:ok, "ark:12345/x6np1wh8k/ms/971863.pdf"}
+      {:ok, "12345/x6np1wh8k/ms/971863.pdf"}
 
       iex> IDUtils.Schemes.ARK.normalize("https://gallica.bnf.fr/ark:/12148/bpt6k1")
-      {:ok, "ark:12148/bpt6k1"}
+      {:ok, "12148/bpt6k1"}
   """
   @impl IDUtils.Scheme
   def normalize(string) when is_binary(string) do
     case parse(string, :normalize) do
-      {:ok, {naan, name}} -> {:ok, @label <> naan <> "/" <> name}
-      {:ok, {naan, name, qualifier}} -> {:ok, @label <> naan <> "/" <> name <> "/" <> qualifier}
+      {:ok, {naan, name}} -> {:ok, naan <> "/" <> name}
+      {:ok, {naan, name, qualifier}} -> {:ok, naan <> "/" <> name <> "/" <> qualifier}
       :error -> {:error, :invalid_identifier}
     end
   end
@@ -74,27 +75,27 @@ defmodule IDUtils.Schemes.ARK do
   @doc """
   Builds a CURIE for the given ARK.
 
-  Most users will not need this function most of the time. Since an ARK's canonical form already
-  has a CURIE shape, no transformation is needed. Use the output of `normalize/1` directly.
-
   ## Examples
 
-      iex> IDUtils.Schemes.ARK.build_curie("ark:12345/x6np1wh8k")
+      iex> IDUtils.Schemes.ARK.build_curie("12345/x6np1wh8k")
       {:ok, "ark:12345/x6np1wh8k"}
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(ark) when is_binary(ark) do
-    {:ok, ark}
+    {:ok, @curie_prefix <> ark}
   end
 
   @doc """
   Builds a URI for the given ARK.
 
-  For compact ARKs, the N2T resolver is used. If the ARK is passed as a URL string, it is parsed
-  as-is.
+  For canonical input and compact ARKs, the N2T resolver is used. If the ARK is passed as a URL
+  string, it is parsed as-is.
 
   ## Examples
+
+      iex> IDUtils.Schemes.ARK.build_uri("12148/btv1b8449691v/f29")
+      {:ok, %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}}
 
       iex> IDUtils.Schemes.ARK.build_uri("ark:12148/btv1b8449691v/f29")
       {:ok, %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}}
@@ -103,25 +104,20 @@ defmodule IDUtils.Schemes.ARK do
       {:ok, %URI{scheme: "https", host: "gallica.bnf.fr", path: "/ark:/12148/btv1b8449691v/f29", port: 443}}
   """
   @impl IDUtils.Scheme
+  def build_uri("https://" <> _rest = ark) do
+    build_uri_from_url_shape(ark)
+  end
+
+  def build_uri("http://" <> _rest = ark) do
+    build_uri_from_url_shape(ark)
+  end
+
   def build_uri(@label <> _rest = ark) do
     URI.new(@resolver <> ark)
   end
 
   def build_uri(ark) when is_binary(ark) do
-    case URI.new(ark) do
-      {:ok,
-       %URI{
-         fragment: nil,
-         host: <<_, _::binary>>,
-         query: nil,
-         scheme: scheme
-       } = uri}
-      when scheme in ["http", "https"] ->
-        {:ok, uri}
-
-      _ ->
-        {:error, :invalid_identifier}
-    end
+    URI.new(@resolver <> @label <> ark)
   end
 
   # Private helpers
@@ -143,10 +139,26 @@ defmodule IDUtils.Schemes.ARK do
             when c in ?a..?z or c in ?A..?Z or c in ?0..?9 or
                    c in [?=, ?~, ?*, ?+, ?@, ?_, ?$]
 
-  defp parse("https://" <> _rest = url, mode), do: parse_ark_url(url, mode)
-  defp parse("http://" <> _rest = url, mode), do: parse_ark_url(url, mode)
-  defp parse(<<a, r, k, ":", rest::binary>>, mode) when is_ark_label(a, r, k), do: ark(rest, mode)
-  defp parse(string, mode), do: parse_uri_path(string, mode)
+  defp parse("https://" <> _rest = url, mode) do
+    parse_ark_url(url, mode)
+  end
+
+  defp parse("http://" <> _rest = url, mode) do
+    parse_ark_url(url, mode)
+  end
+
+  defp parse(<<a, r, k, ":", rest::binary>>, mode) when is_ark_label(a, r, k) do
+    ark(rest, mode)
+  end
+
+  # match unlabeled ARKs in normalization: five-digit naan + / prefix
+  defp parse(<<a, b, c, d, e, ?/, _::binary>> = string, :normalize) when is_ngroup(a, b, c, d, e) do
+    naan(string, :normalize)
+  end
+
+  defp parse(string, mode) do
+    parse_uri_path(string, mode)
+  end
 
   defp parse_ark_url(url_string, mode) do
     with {:ok, %URI{path: path} = uri} <- URI.new(url_string),
@@ -250,4 +262,21 @@ defmodule IDUtils.Schemes.ARK do
   @compile {:inline, upper: 1}
   defp upper(c) when c in ?a..?f, do: c - 32
   defp upper(c), do: c
+
+  defp build_uri_from_url_shape(ark) do
+    case URI.new(ark) do
+      {:ok,
+       %URI{
+         fragment: nil,
+         host: <<_, _::binary>>,
+         query: nil,
+         scheme: scheme
+       } = uri}
+      when scheme in ["http", "https"] ->
+        {:ok, uri}
+
+      _ ->
+        {:error, :invalid_identifier}
+    end
+  end
 end
