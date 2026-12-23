@@ -14,6 +14,15 @@ defmodule IDUtils.Schemes.ISNI do
   @resolver "https://isni.org/isni/"
   @curie_prefix "isni:"
 
+  @provider_urls [
+    @resolver,
+    "https://isni.org/",
+    "http://www.isni.org/isni/",
+    "http://isni.org/isni/",
+    "isni.org/isni/",
+    "isni.org/"
+  ]
+
   # Public API
 
   @doc """
@@ -126,12 +135,11 @@ defmodule IDUtils.Schemes.ISNI do
   defguardp is_separator(c)
             when c in [?-, ?\s]
 
-  defp strip_prefix(@resolver <> rest), do: strip_trailing_slash(rest)
-  defp strip_prefix("https://isni.org/" <> rest), do: strip_trailing_slash(rest)
-  defp strip_prefix("http://www.isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
-  defp strip_prefix("http://isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
-  defp strip_prefix("isni.org/isni/" <> rest), do: strip_trailing_slash(rest)
-  defp strip_prefix("isni.org/" <> rest), do: strip_trailing_slash(rest)
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp strip_prefix(unquote(url) <> rest), do: strip_trailing_slash(rest)
+    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: strip_trailing_slash(rest)
+  end
+
   defp strip_prefix("isni: " <> rest), do: rest
   defp strip_prefix("isni:" <> rest), do: rest
   defp strip_prefix("ISN:" <> rest), do: rest

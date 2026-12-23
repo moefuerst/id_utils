@@ -25,6 +25,15 @@ defmodule IDUtils.Schemes.DOI do
   @resolver "https://doi.org/"
   @curie_prefix "doi:"
 
+  @provider_urls [
+    @resolver,
+    "http://doi.org/",
+    "https://dx.doi.org/",
+    "http://dx.doi.org/",
+    "dx.doi.org/",
+    "doi.org/"
+  ]
+
   # Callbacks
 
   @doc """
@@ -112,14 +121,14 @@ defmodule IDUtils.Schemes.DOI do
   # crossref.org/documentation/member-setup/constructing-your-dois/suffixes-containing-special-characters
   defguardp is_valid_suffix_byte(c) when c not in 0x00..?\s and c != 0x7F
 
-  defp parse(@resolver <> rest, mode), do: doi(rest, mode)
-  defp parse("http://doi.org/" <> rest, mode), do: doi(rest, mode)
-  defp parse("https://dx.doi.org/" <> rest, mode), do: doi(rest, mode)
-  defp parse("http://dx.doi.org/" <> rest, mode), do: doi(rest, mode)
-  defp parse("dx.doi.org/" <> rest, mode), do: doi(rest, mode)
-  defp parse("doi.org/" <> rest, mode), do: doi(rest, mode)
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest, mode), do: doi(rest, mode)
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest, mode), do: doi(rest, mode)
+  end
+
   defp parse("info:doi/" <> rest, mode), do: doi(rest, mode)
   defp parse("urn:doi:" <> rest, mode), do: doi(rest, mode)
+  defp parse("URN:DOI:" <> rest, mode), do: doi(rest, mode)
   defp parse(<<d, o, i, ":", ?\s, rest::binary>>, mode) when is_doi_label(d, o, i), do: doi(rest, mode)
   defp parse(<<d, o, i, ":", rest::binary>>, mode) when is_doi_label(d, o, i), do: doi(rest, mode)
   defp parse(string, mode), do: doi(string, mode)

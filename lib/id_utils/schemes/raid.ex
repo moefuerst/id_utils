@@ -21,6 +21,12 @@ defmodule IDUtils.Schemes.RAID do
   @resolver "https://raid.org/"
   @curie_prefix "raid:"
 
+  @provider_urls [
+    @resolver,
+    "http://raid.org/",
+    "raid.org/"
+  ]
+
   # Public API
 
   @doc """
@@ -35,7 +41,11 @@ defmodule IDUtils.Schemes.RAID do
       false
   """
   @spec prefix?(binary()) :: boolean()
-  def prefix?(@resolver <> _rest), do: true
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    def prefix?(unquote(url) <> _rest), do: true
+    def prefix?(unquote(String.upcase(url, :ascii)) <> _rest), do: true
+  end
+
   def prefix?(_string), do: false
 
   # Callbacks
@@ -113,6 +123,10 @@ defmodule IDUtils.Schemes.RAID do
 
   # Private helpers
 
-  defp strip_prefix(@resolver <> rest), do: rest
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp strip_prefix(unquote(url) <> rest), do: rest
+    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: rest
+  end
+
   defp strip_prefix(string), do: string
 end

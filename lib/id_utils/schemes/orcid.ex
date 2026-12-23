@@ -22,6 +22,12 @@ defmodule IDUtils.Schemes.ORCID do
   @resolver "https://orcid.org/"
   @curie_prefix "orcid:"
 
+  @provider_urls [
+    @resolver,
+    "http://orcid.org/",
+    "orcid.org/"
+  ]
+
   # Valid ORCID ISNI block ranges
   @original_block 15_000_000..35_000_000
   @additional_block 900_000_000_000..900_100_000_000
@@ -116,9 +122,11 @@ defmodule IDUtils.Schemes.ORCID do
   defguardp is_orcid_label(o, r, c, i, d)
             when o in [?o, ?O] and r in [?r, ?R] and c in [?c, ?C] and i in [?i, ?I] and d in [?d, ?D]
 
-  defp parse(@resolver <> rest), do: orcid(strip_trailing_slash(rest))
-  defp parse("http://orcid.org/" <> rest), do: orcid(strip_trailing_slash(rest))
-  defp parse("orcid.org/" <> rest), do: orcid(strip_trailing_slash(rest))
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest), do: orcid(strip_trailing_slash(rest))
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest), do: orcid(strip_trailing_slash(rest))
+  end
+
   defp parse(<<o, r, c, i, d, ":", ?\s, rest::binary>>) when is_orcid_label(o, r, c, i, d), do: orcid(rest)
   defp parse(<<o, r, c, i, d, ":", rest::binary>>) when is_orcid_label(o, r, c, i, d), do: orcid(rest)
   defp parse(string), do: orcid(string)

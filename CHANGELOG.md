@@ -6,12 +6,22 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-  * Added callback `build_curie/1` to build a CURIE-representation of an identifier to the 
-    `IDUtils.Scheme` behaviour.
+  * IDUtils now generates Compact URI (CURIE) representations of an identifier with
+    `IDUtils.to_curie/3`. Added callback `build_curie/1` to the `IDUtils.Scheme` behaviour and
+    implementations for built-in schemes.
+  * Scheme modules `IDUtils.Schemes.PMID`, `IDUtils.Schemes.PMCID`
 
 ### Changed
 
+  * `IDUtils.Schemes.ARK.normalize/1` now returns the identifier without the `ark:` label for
+    consistency with the rest of the library. To build a compact ARK with the label, compose
+    normalization with the new CURIE functionality (`IDUtils.to_curie/3`,
+    `IDUtils.Schemes.ARK.build_curie/1`) **(BREAKING CHANGE)**.
   * `IDUtils.Checksum` is now considered part of the Public API of IDUtils.
+
+### Fixed
+
+  * Several schemes would not match with URL-shaped input in certain edge cases.
 
 ### Performance
 

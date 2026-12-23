@@ -118,7 +118,7 @@ defmodule IDUtils.Scheme.DisambiguationTest do
 
   defp scheme_list do
     gen all(
-          schemes <- shuffle(Catalog.list()),
+          schemes <- shuffle(Catalog.names()),
           count <- integer(0..length(schemes))
         ) do
       Enum.take(schemes, count)

@@ -1,6 +1,8 @@
 defmodule IDUtilsTest do
   use IDUtils.FixtureCase, async: true
 
+  alias IDUtils.Scheme.Catalog
+
   @fixtures %{
     scheme_cases: ["schemes.jsonc"]
   }
@@ -61,7 +63,7 @@ defmodule IDUtilsTest do
 
   # drops test cases that reference a scheme not available in the catalog
   defp cases do
-    available = MapSet.new(IDUtils.Scheme.Catalog.list(), &to_string/1)
+    available = MapSet.new(Catalog.names(), &to_string/1)
 
     Enum.filter(scheme_cases(), fn %{"matches" => matches} ->
       Enum.all?(matches, &MapSet.member?(available, &1))

@@ -36,8 +36,8 @@ defmodule IDUtils.Scheme.Catalog do
   @doc """
   Lists the names of all built-in supported schemes.
   """
-  @spec list() :: [atom()]
-  def list, do: @scheme_names
+  @spec names() :: [atom()]
+  def names, do: @scheme_names
 
   @doc """
   Returns the ordered scheme mapping.
@@ -83,12 +83,12 @@ defmodule IDUtils.Scheme.Catalog do
     * `scheme_name` - The name of the scheme to look up.
     * `scheme_list` - An optional list of schemes (defaults to the built-in list).
   """
-  @spec module_for(atom(), [] | t()) :: {:ok, module()} | {:error, :unknown_scheme}
+  @spec module_for(atom(), t()) :: {:ok, module()} | {:error, :unknown_scheme}
   def module_for(scheme_name, scheme_list \\ all()) do
-    Enum.find_value(scheme_list, {:error, :unknown_scheme}, fn
-      {^scheme_name, module} -> {:ok, module}
-      _ -> nil
-    end)
+    case Keyword.fetch(scheme_list, scheme_name) do
+      {:ok, module} -> {:ok, module}
+      :error -> {:error, :unknown_scheme}
+    end
   end
 
   @doc """

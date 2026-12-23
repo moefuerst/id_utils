@@ -13,6 +13,13 @@ defmodule IDUtils.Schemes.PMCID do
   @resolver "https://pmc.ncbi.nlm.nih.gov/articles/"
   @curie_prefix "pmc:"
 
+  @provider_urls [
+    @resolver,
+    "http://pmc.ncbi.nlm.nih.gov/articles/",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/",
+    "http://www.ncbi.nlm.nih.gov/pmc/articles/"
+  ]
+
   # Callbacks
 
   @doc """
@@ -84,10 +91,11 @@ defmodule IDUtils.Schemes.PMCID do
   defguardp is_ngroup(a, b, c, d)
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9
 
-  defp parse(@resolver <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
-  defp parse("http://pmc.ncbi.nlm.nih.gov/articles/" <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
-  defp parse("https://www.ncbi.nlm.nih.gov/pmc/articles/" <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
-  defp parse("http://www.ncbi.nlm.nih.gov/pmc/articles/" <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest), do: pmcid(strip_trailing_slash(rest), <<>>)
+  end
+
   defp parse("pmc: " <> rest), do: pmcid(rest, <<>>)
   defp parse("pmc:" <> rest), do: pmcid(rest, <<>>)
   defp parse("PMC: " <> rest), do: pmcid(rest, <<>>)

@@ -13,10 +13,23 @@ defmodule IDUtils.Schemes.OpenAlex do
   @resolver "https://openalex.org/"
   @curie_prefix "openalex:"
 
+  @provider_urls [
+    @resolver <> "works/",
+    @resolver <> "sources/",
+    @resolver <> "institutions/",
+    @resolver <> "topics/",
+    @resolver <> "keywords/",
+    @resolver <> "publishers/",
+    @resolver <> "funders/",
+    @resolver <> "awards/",
+    @resolver <> "concepts/",
+    @resolver,
+    "http://openalex.org/"
+  ]
+
   # indicates the type: work, author, source, institution, topic, keyword, publisher, funder,
   # award; concept (legacy/deprecated)
   @type_prefixes ~c"WASITKPFGC"
-
   # also accept in lowercase during parsing
   @valid_prefixes @type_prefixes ++ for(c <- @type_prefixes, do: c + 32)
 
@@ -101,18 +114,11 @@ defmodule IDUtils.Schemes.OpenAlex do
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9 and
                    e in ?0..?9 and f in ?0..?9
 
-  defp parse(@resolver <> "works/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "authors/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "sources/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "institutions/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "topics/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "keywords/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "publishers/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "funders/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "awards/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> "concepts/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse(@resolver <> rest), do: alex(strip_trailing_slash(rest), <<>>)
-  defp parse("http://openalex.org/" <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest), do: alex(strip_trailing_slash(rest), <<>>)
+  end
+
   defp parse("openalex: " <> rest), do: alex(rest, <<>>)
   defp parse("openalex:" <> rest), do: alex(rest, <<>>)
   defp parse(string), do: alex(string, <<>>)
