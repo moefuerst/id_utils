@@ -10,6 +10,12 @@ defmodule IDUtils.Schemes.Handle do
   @resolver "https://hdl.handle.net/"
   @curie_prefix "hdl:"
 
+  @provider_urls [
+    @resolver,
+    "http://hdl.handle.net/",
+    "hdl.handle.net/"
+  ]
+
   # Public API
 
   @doc """
@@ -155,9 +161,11 @@ defmodule IDUtils.Schemes.Handle do
 
   defguardp is_reserved_byte(c) when c in [?., ?/, ?@]
 
-  defp strip_prefix(@resolver <> rest), do: rest
-  defp strip_prefix("http://hdl.handle.net/" <> rest), do: rest
-  defp strip_prefix("hdl.handle.net/" <> rest), do: rest
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp strip_prefix(unquote(url) <> rest), do: rest
+    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: rest
+  end
+
   defp strip_prefix("info:hdl/" <> rest), do: rest
   defp strip_prefix(<<h, d, l, ":", ?\s, rest::binary>>) when is_handle_label(h, d, l), do: rest
   defp strip_prefix(<<h, d, l, ":", rest::binary>>) when is_handle_label(h, d, l), do: rest

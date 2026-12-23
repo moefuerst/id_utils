@@ -13,6 +13,11 @@ defmodule IDUtils.Schemes.PMID do
   @resolver "https://pubmed.ncbi.nlm.nih.gov/"
   @curie_prefix "pubmed:"
 
+  @provider_urls [
+    @resolver,
+    "http://pubmed.ncbi.nlm.nih.gov/"
+  ]
+
   # Callbacks
 
   @doc """
@@ -89,8 +94,11 @@ defmodule IDUtils.Schemes.PMID do
   defguardp is_ngroup(a, b, c, d)
             when a in ?0..?9 and b in ?0..?9 and c in ?0..?9 and d in ?0..?9
 
-  defp parse(@resolver <> rest), do: pmid(strip_trailing_slash(rest), <<>>)
-  defp parse("http://pubmed.ncbi.nlm.nih.gov/" <> rest), do: pmid(strip_trailing_slash(rest), <<>>)
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest), do: pmid(strip_trailing_slash(rest), <<>>)
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest), do: pmid(strip_trailing_slash(rest), <<>>)
+  end
+
   defp parse("pubmed: " <> rest), do: pmid(rest, <<>>)
   defp parse("pubmed:" <> rest), do: pmid(rest, <<>>)
   defp parse("pmid: " <> rest), do: pmid(rest, <<>>)

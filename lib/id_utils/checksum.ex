@@ -15,6 +15,7 @@ defmodule IDUtils.Checksum do
       iex> IDUtils.Checksum.ncda(payload) == check_char
       true
   """
+  @moduledoc since: "0.2.0"
 
   @betanumeric "0123456789bcdfghjkmnpqrstvwxz"
   @betanumeric_ordinals @betanumeric

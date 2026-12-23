@@ -14,6 +14,12 @@ defmodule IDUtils.Schemes.ROR do
   @resolver "https://ror.org/"
   @curie_prefix "ror:"
 
+  @provider_urls [
+    @resolver,
+    "http://ror.org/",
+    "ror.org/"
+  ]
+
   @crockford_base_32 ~c"0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
   # also accept the alphabet(A-Z) in lowercase during parsing and decoding
@@ -111,9 +117,11 @@ defmodule IDUtils.Schemes.ROR do
     end
   end
 
-  defp parse(@resolver <> rest), do: ror(strip_trailing_slash(rest))
-  defp parse("http://ror.org/" <> rest), do: ror(strip_trailing_slash(rest))
-  defp parse("ror.org/" <> rest), do: ror(strip_trailing_slash(rest))
+  for url <- Module.get_attribute(__MODULE__, :provider_urls) do
+    defp parse(unquote(url) <> rest), do: ror(strip_trailing_slash(rest))
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest), do: ror(strip_trailing_slash(rest))
+  end
+
   defp parse(string), do: ror(string)
 
   # id pattern: leading zero, 6 chars in the crockford base32 alphabet, 2 check digits

@@ -95,7 +95,8 @@ defmodule IDUtils.MixProject do
     [
       source_ref: "v#{@version}",
       source_url: @source_url,
-      extras: ["README.md", "CHANGELOG.md"],
+      main: "IDUtils",
+      extras: ["CHANGELOG.md"],
       groups_for_modules: groups_for_modules(),
       skip_undefined_reference_warnings_on: ["CHANGELOG.md"]
     ]
