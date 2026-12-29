@@ -34,6 +34,18 @@ defmodule IDUtilsTest do
   end
 
   describe "normalize/3" do
+    test "agrees with fixtures on all valid vectors" do
+      for vector <- cases() do
+        scheme = expected_best_match(vector)
+        input = input(vector)
+        expected = canonical(vector)
+
+        {:ok, normalized} = IDUtils.normalize(input, scheme)
+
+        assert normalized == expected
+      end
+    end
+
     test "is idempotent" do
       for vector <- cases() do
         scheme = expected_best_match(vector)
@@ -45,23 +57,99 @@ defmodule IDUtilsTest do
         assert result == normalized
       end
     end
+  end
 
+  describe "to_curie/3" do
+    test "raises for a scheme without CURIE representation" do
+      assert_raise ArgumentError, ~r/scheme :urn has no :curie representation/, fn ->
+        IDUtils.to_curie("urn:nbn:fi-fe19981001", :urn)
+      end
+    end
+  end
+
+  describe "to_uri/3" do
     test "agrees with fixtures on all valid vectors" do
       for vector <- cases() do
         scheme = expected_best_match(vector)
-        input = input(vector)
-        expected = Map.fetch!(vector, "canonical")
+        canonical = canonical(vector)
+        expected = Map.fetch!(vector, "url")
 
-        {:ok, normalized} = IDUtils.normalize(input, scheme)
+        if IDUtils.supports?(scheme, :uri) do
+          uri = IDUtils.to_uri(canonical, scheme)
 
-        assert normalized == expected
+          assert URI.to_string(uri) == expected
+        end
       end
+    end
+
+    test "raises for a scheme without URI representation" do
+      assert_raise ArgumentError, ~r/scheme :issn has no :uri representation/, fn ->
+        IDUtils.to_uri("2049-3630", :issn)
+      end
+    end
+  end
+
+  describe "to_url/3" do
+    test "agrees with fixtures on all valid vectors" do
+      for vector <- cases() do
+        scheme = expected_best_match(vector)
+        canonical = canonical(vector)
+        expected = Map.fetch!(vector, "url")
+
+        if IDUtils.supports?(scheme, :url) do
+          assert IDUtils.to_url(canonical, scheme) == expected
+        end
+      end
+    end
+
+    test "raises for a scheme without URL representation" do
+      assert_raise ArgumentError, ~r/scheme :issn has no :url representation/, fn ->
+        IDUtils.to_url("2049-3630", :issn)
+      end
+    end
+
+    test "raises for a scheme outside the catalog" do
+      catalog = Keyword.delete(Catalog.all(), :doi)
+
+      assert_raise ArgumentError, ~r/undefined scheme :doi/, fn ->
+        IDUtils.to_url("10.5802/crmath.827", :doi, catalog: catalog)
+      end
+    end
+
+    # TODO: encoding
+    @tag :bug
+    test "builds URLs for identifiers containing characters RFC 3986 disallows in a path" do
+      doi = "10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x"
+
+      assert IDUtils.to_url(doi, :doi) == "https://doi.org/" <> doi
+      assert IDUtils.to_url("10.1234/fü", :doi) == "https://doi.org/10.1234/fü"
+    end
+  end
+
+  describe "supports?/3" do
+    test "reports representations backed by an optional callback" do
+      assert IDUtils.supports?(:doi, :curie)
+      assert IDUtils.supports?(:doi, :uri)
+      assert IDUtils.supports?(:doi, :url)
+    end
+
+    test "returns false for a representation the scheme does not implement" do
+      refute IDUtils.supports?(:urn, :curie)
+      refute IDUtils.supports?(:issn, :uri)
+      refute IDUtils.supports?(:issn, :url)
+    end
+
+    test "returns false for a scheme not in the catalog" do
+      catalog = Keyword.delete(Catalog.all(), :doi)
+
+      refute IDUtils.supports?(:doi, :url, catalog: catalog)
+      refute IDUtils.supports?(:nonexistent, :url)
     end
   end
 
   # Private helpers
 
-  # drops test cases that reference a scheme not available in the catalog
+  # drop test cases that reference a scheme not (yet) available in the catalog
   defp cases do
     available = MapSet.new(Catalog.names(), &to_string/1)
 
@@ -74,7 +162,10 @@ defmodule IDUtilsTest do
     Map.fetch!(vector, "input")
   end
 
-  # transforms scheme strings from the fixture into atoms
+  defp canonical(vector) do
+    Map.fetch!(vector, "canonical")
+  end
+
   defp expected_schemes(vector) do
     vector
     |> Map.fetch!("matches")

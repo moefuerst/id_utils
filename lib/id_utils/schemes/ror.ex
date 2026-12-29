@@ -11,8 +11,11 @@ defmodule IDUtils.Schemes.ROR do
 
   alias IDUtils.Checksum
 
-  @resolver "https://ror.org/"
   @curie_prefix "ror:"
+
+  @resolver_host "ror.org"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -77,12 +80,12 @@ defmodule IDUtils.Schemes.ROR do
   ## Examples
 
       iex> IDUtils.Schemes.ROR.build_curie("02s376052")
-      {:ok, "ror:02s376052"}
+      "ror:02s376052"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(ror) when is_binary(ror) do
-    {:ok, @curie_prefix <> ror}
+    @curie_prefix <> ror
   end
 
   @doc """
@@ -91,11 +94,11 @@ defmodule IDUtils.Schemes.ROR do
   ## Examples
 
       iex> IDUtils.Schemes.ROR.build_uri("02feahw73")
-      {:ok, %URI{scheme: "https", host: "ror.org", path: "/02feahw73", port: 443}}
+      %URI{scheme: "https", host: "ror.org", path: "/02feahw73", port: 443}
   """
   @impl IDUtils.Scheme
-  def build_uri(ror) do
-    URI.new(@resolver <> ror)
+  def build_uri(ror) when is_binary(ror) do
+    %URI{host: @resolver_host, path: @resolver_path <> ror, port: 443, scheme: "https"}
   end
 
   # Private helpers

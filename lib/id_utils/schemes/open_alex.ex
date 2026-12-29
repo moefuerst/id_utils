@@ -10,8 +10,11 @@ defmodule IDUtils.Schemes.OpenAlex do
 
   import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
 
-  @resolver "https://openalex.org/"
   @curie_prefix "openalex:"
+
+  @resolver_host "openalex.org"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver <> "works/",
@@ -85,12 +88,12 @@ defmodule IDUtils.Schemes.OpenAlex do
   ## Examples
 
       iex> IDUtils.Schemes.OpenAlex.build_curie("W2104101804")
-      {:ok, "openalex:W2104101804"}
+      "openalex:W2104101804"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(id) when is_binary(id) do
-    {:ok, @curie_prefix <> id}
+    @curie_prefix <> id
   end
 
   @doc """
@@ -99,11 +102,11 @@ defmodule IDUtils.Schemes.OpenAlex do
   ## Examples
 
       iex> IDUtils.Schemes.OpenAlex.build_uri("W2104101804")
-      {:ok, %URI{scheme: "https", host: "openalex.org", path: "/W2104101804", port: 443}}
+      %URI{scheme: "https", host: "openalex.org", path: "/W2104101804", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(id) when is_binary(id) do
-    URI.new(@resolver <> id)
+    %URI{host: @resolver_host, path: @resolver_path <> id, port: 443, scheme: "https"}
   end
 
   # Private helpers

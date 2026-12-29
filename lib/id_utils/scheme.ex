@@ -3,6 +3,12 @@ defmodule IDUtils.Scheme do
   Defines the behavior of an identifier scheme.
   """
 
+  @typedoc """
+  A representation a scheme may support.
+  """
+  @typedoc since: "0.2.0"
+  @type representation :: :curie | :uri | :url
+
   @doc """
   Returns whether the given input is an identifier according to the scheme.
 
@@ -23,24 +29,24 @@ defmodule IDUtils.Scheme do
             when identifier: binary(), canonical: binary(), reason: term()
 
   @doc """
-  Builds a URI type from the canonical form.
-
-  Implementations expect the input to be an identifier in its canonical form. Not all schemes have
-  a URI representation, this callback is only implemented by schemes that support it.
-  """
-  @callback build_uri(canonical) :: {:ok, URI.t()} | {:error, reason}
-            when canonical: binary(), reason: term()
-
-  @doc """
   Builds a Compact URI (CURIE) string from the canonical form.
 
   Implementations expect the input to be an identifier in its canonical form. Not all schemes have
   a CURIE representation, this callback is only implemented by schemes that support it.
   """
   @doc since: "0.2.0"
-  @callback build_curie(canonical) :: {:ok, binary()} | {:error, reason}
-            when canonical: binary(), reason: term()
+  @callback build_curie(canonical) :: binary()
+            when canonical: binary()
 
-  @optional_callbacks build_uri: 1,
-                      build_curie: 1
+  @doc """
+  Builds a URI type from the canonical form.
+
+  Implementations expect the input to be an identifier in its canonical form. Not all schemes have
+  a URI representation, this callback is only implemented by schemes that support it.
+  """
+  @callback build_uri(canonical) :: URI.t()
+            when canonical: binary()
+
+  @optional_callbacks build_curie: 1,
+                      build_uri: 1
 end

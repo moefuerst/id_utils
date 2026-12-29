@@ -29,20 +29,20 @@ Format as Compact URI (CURIE)/compact identifier:
 
 ```elixir
 iex> IDUtils.to_curie("12082125", :pmid)
-{:ok, "pubmed:12082125"}
+"pubmed:12082125"
 
 iex> IDUtils.to_curie("10.5802/crmath.827", :doi, safe_syntax: true)
-{:ok, "[doi:10.5802/crmath.827]"}
+"[doi:10.5802/crmath.827]"
 ```
 
 Create links for resolvable identifiers:
 
 ```elixir
 iex> IDUtils.to_url("0000000121480099", :isni)
-{:ok, "https://isni.org/isni/0000000121480099"}
+"https://isni.org/isni/0000000121480099"
 
 iex> IDUtils.to_uri("10.5281/zenodo.15293455", :doi)
-{:ok, %URI{scheme: "https", host: "doi.org", path: "/10.5281/zenodo.15293455", port: 443}}
+%URI{scheme: "https", host: "doi.org", path: "/10.5281/zenodo.15293455", port: 443}
 ```
 
 Implementations for checksum algorithms common in various persistent identifier schemes:

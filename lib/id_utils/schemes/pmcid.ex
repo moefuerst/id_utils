@@ -10,8 +10,11 @@ defmodule IDUtils.Schemes.PMCID do
 
   import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
 
-  @resolver "https://pmc.ncbi.nlm.nih.gov/articles/"
   @curie_prefix "pmc:"
+
+  @resolver_host "pmc.ncbi.nlm.nih.gov"
+  @resolver_path "/articles/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -66,11 +69,11 @@ defmodule IDUtils.Schemes.PMCID do
   ## Examples
 
       iex> IDUtils.Schemes.PMCID.build_curie("PMC2631623")
-      {:ok, "pmc:PMC2631623"}
+      "pmc:PMC2631623"
   """
   @impl IDUtils.Scheme
   def build_curie(pmcid) when is_binary(pmcid) do
-    {:ok, @curie_prefix <> pmcid}
+    @curie_prefix <> pmcid
   end
 
   @doc """
@@ -79,11 +82,11 @@ defmodule IDUtils.Schemes.PMCID do
   ## Examples
 
       iex> IDUtils.Schemes.PMCID.build_uri("PMC2631623")
-      {:ok, %URI{scheme: "https", host: "pmc.ncbi.nlm.nih.gov", path: "/articles/PMC2631623", port: 443}}
+      %URI{scheme: "https", host: "pmc.ncbi.nlm.nih.gov", path: "/articles/PMC2631623", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(pmcid) when is_binary(pmcid) do
-    URI.new(@resolver <> pmcid)
+    %URI{host: @resolver_host, path: @resolver_path <> pmcid, port: 443, scheme: "https"}
   end
 
   # Private helpers

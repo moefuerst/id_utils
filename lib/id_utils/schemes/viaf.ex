@@ -9,8 +9,11 @@ defmodule IDUtils.Schemes.VIAF do
 
   import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
 
-  @resolver "https://viaf.org/viaf/"
   @curie_prefix "viaf:"
+
+  @resolver_host "viaf.org"
+  @resolver_path "/viaf/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -94,12 +97,12 @@ defmodule IDUtils.Schemes.VIAF do
   ## Examples
 
       iex> IDUtils.Schemes.VIAF.build_curie("238999862")
-      {:ok, "viaf:238999862"}
+      "viaf:238999862"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(id) when is_binary(id) do
-    {:ok, @curie_prefix <> id}
+    @curie_prefix <> id
   end
 
   @doc """
@@ -108,11 +111,11 @@ defmodule IDUtils.Schemes.VIAF do
   ## Examples
 
       iex> IDUtils.Schemes.VIAF.build_uri("238999862")
-      {:ok, %URI{scheme: "https", host: "viaf.org", path: "/viaf/238999862", port: 443}}
+      %URI{scheme: "https", host: "viaf.org", path: "/viaf/238999862", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(id) when is_binary(id) do
-    URI.new(@resolver <> id)
+    %URI{host: @resolver_host, path: @resolver_path <> id, port: 443, scheme: "https"}
   end
 
   # Private helpers

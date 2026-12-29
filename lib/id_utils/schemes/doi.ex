@@ -22,8 +22,11 @@ defmodule IDUtils.Schemes.DOI do
 
   @behaviour IDUtils.Scheme
 
-  @resolver "https://doi.org/"
   @curie_prefix "doi:"
+
+  @resolver_host "doi.org"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -86,12 +89,12 @@ defmodule IDUtils.Schemes.DOI do
   ## Examples
 
       iex> IDUtils.Schemes.DOI.build_curie("10.1234/abc123")
-      {:ok, "doi:10.1234/abc123"}
+      "doi:10.1234/abc123"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(doi) when is_binary(doi) do
-    {:ok, @curie_prefix <> doi}
+    @curie_prefix <> doi
   end
 
   @doc """
@@ -100,11 +103,17 @@ defmodule IDUtils.Schemes.DOI do
   ## Examples
 
       iex> IDUtils.Schemes.DOI.build_uri("10.1234/abc123")
-      {:ok, %URI{scheme: "https", host: "doi.org", path: "/10.1234/abc123", port: 443}}
+      %URI{scheme: "https", host: "doi.org", path: "/10.1234/abc123", port: 443}
+
+  Legacy DOI suffixes may contain characters that RFC 3986 does not allow in a path. They are
+  carried over as-is:
+
+      iex> IDUtils.Schemes.DOI.build_uri("10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x")
+      %URI{scheme: "https", host: "doi.org", path: "/10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(doi) when is_binary(doi) do
-    URI.new(@resolver <> doi)
+    %URI{host: @resolver_host, path: @resolver_path <> doi, port: 443, scheme: "https"}
   end
 
   # Private helpers

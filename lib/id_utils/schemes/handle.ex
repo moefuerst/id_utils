@@ -7,8 +7,11 @@ defmodule IDUtils.Schemes.Handle do
 
   @behaviour IDUtils.Scheme
 
-  @resolver "https://hdl.handle.net/"
   @curie_prefix "hdl:"
+
+  @resolver_host "hdl.handle.net"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -132,12 +135,12 @@ defmodule IDUtils.Schemes.Handle do
   ## Examples
 
       iex> IDUtils.Schemes.Handle.build_curie("10013/epic.10033")
-      {:ok, "hdl:10013/epic.10033"}
+      "hdl:10013/epic.10033"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(handle) when is_binary(handle) do
-    {:ok, @curie_prefix <> handle}
+    @curie_prefix <> handle
   end
 
   @doc """
@@ -148,11 +151,11 @@ defmodule IDUtils.Schemes.Handle do
   ## Examples
 
       iex> IDUtils.Schemes.Handle.build_uri("20.1000/5555")
-      {:ok, %URI{scheme: "https", host: "hdl.handle.net", path: "/20.1000/5555", port: 443}}
+      %URI{scheme: "https", host: "hdl.handle.net", path: "/20.1000/5555", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(handle) when is_binary(handle) do
-    URI.new(@resolver <> handle)
+    %URI{host: @resolver_host, path: @resolver_path <> handle, port: 443, scheme: "https"}
   end
 
   # Private helpers

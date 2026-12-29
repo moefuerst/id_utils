@@ -11,8 +11,11 @@ defmodule IDUtils.Schemes.ISNI do
 
   alias IDUtils.Checksum
 
-  @resolver "https://isni.org/isni/"
   @curie_prefix "isni:"
+
+  @resolver_host "isni.org"
+  @resolver_path "/isni/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -99,12 +102,12 @@ defmodule IDUtils.Schemes.ISNI do
   ## Examples
 
       iex> IDUtils.Schemes.ISNI.build_curie("000000012146438X")
-      {:ok, "isni:000000012146438X"}
+      "isni:000000012146438X"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(isni) when is_binary(isni) do
-    {:ok, @curie_prefix <> isni}
+    @curie_prefix <> isni
   end
 
   @doc """
@@ -113,11 +116,11 @@ defmodule IDUtils.Schemes.ISNI do
   ## Examples
 
       iex> IDUtils.Schemes.ISNI.build_uri("000000012146438X")
-      {:ok, %URI{scheme: "https", host: "isni.org", path: "/isni/000000012146438X", port: 443}}
+      %URI{scheme: "https", host: "isni.org", path: "/isni/000000012146438X", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(isni) when is_binary(isni) do
-    URI.new(@resolver <> isni)
+    %URI{host: @resolver_host, path: @resolver_path <> isni, port: 443, scheme: "https"}
   end
 
   # Internal API

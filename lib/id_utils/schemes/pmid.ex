@@ -10,8 +10,11 @@ defmodule IDUtils.Schemes.PMID do
 
   import IDUtils.Scheme.Utils, only: [strip_trailing_slash: 1]
 
-  @resolver "https://pubmed.ncbi.nlm.nih.gov/"
   @curie_prefix "pubmed:"
+
+  @resolver_host "pubmed.ncbi.nlm.nih.gov"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -69,11 +72,11 @@ defmodule IDUtils.Schemes.PMID do
   ## Examples
 
       iex> IDUtils.Schemes.PMID.build_curie("12082125")
-      {:ok, "pubmed:12082125"}
+      "pubmed:12082125"
   """
   @impl IDUtils.Scheme
   def build_curie(pmid) when is_binary(pmid) do
-    {:ok, @curie_prefix <> pmid}
+    @curie_prefix <> pmid
   end
 
   @doc """
@@ -82,11 +85,11 @@ defmodule IDUtils.Schemes.PMID do
   ## Examples
 
       iex> IDUtils.Schemes.PMID.build_uri("12082125")
-      {:ok, %URI{scheme: "https", host: "pubmed.ncbi.nlm.nih.gov", path: "/12082125", port: 443}}
+      %URI{scheme: "https", host: "pubmed.ncbi.nlm.nih.gov", path: "/12082125", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(pmid) when is_binary(pmid) do
-    URI.new(@resolver <> pmid)
+    %URI{host: @resolver_host, path: @resolver_path <> pmid, port: 443, scheme: "https"}
   end
 
   # Private helpers

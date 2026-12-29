@@ -66,11 +66,11 @@ defmodule IDUtils.Schemes.ISSN do
   ## Examples
 
       iex> IDUtils.Schemes.ISSN.build_curie("2049-3630")
-      {:ok, "issn:2049-3630"}
+      "issn:2049-3630"
   """
   @impl IDUtils.Scheme
-  def build_curie(pmid) when is_binary(pmid) do
-    {:ok, @curie_prefix <> pmid}
+  def build_curie(issn) when is_binary(issn) do
+    @curie_prefix <> issn
   end
 
   # Private helpers

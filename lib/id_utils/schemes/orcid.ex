@@ -19,8 +19,11 @@ defmodule IDUtils.Schemes.ORCID do
   alias IDUtils.Checksum
   alias IDUtils.Schemes.ISNI
 
-  @resolver "https://orcid.org/"
   @curie_prefix "orcid:"
+
+  @resolver_host "orcid.org"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -96,12 +99,12 @@ defmodule IDUtils.Schemes.ORCID do
   ## Examples
 
       iex> IDUtils.Schemes.ORCID.build_curie("0000-0002-1825-0097")
-      {:ok, "orcid:0000-0002-1825-0097"}
+      "orcid:0000-0002-1825-0097"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(orcid) when is_binary(orcid) do
-    {:ok, @curie_prefix <> orcid}
+    @curie_prefix <> orcid
   end
 
   @doc """
@@ -110,11 +113,11 @@ defmodule IDUtils.Schemes.ORCID do
   ## Examples
 
       iex> IDUtils.Schemes.ORCID.build_uri("0000-0002-1825-0097")
-      {:ok, %URI{scheme: "https", host: "orcid.org", path: "/0000-0002-1825-0097", port: 443}}
+      %URI{scheme: "https", host: "orcid.org", path: "/0000-0002-1825-0097", port: 443}
   """
   @impl IDUtils.Scheme
-  def build_uri(orcid) do
-    URI.new(@resolver <> orcid)
+  def build_uri(orcid) when is_binary(orcid) do
+    %URI{host: @resolver_host, path: @resolver_path <> orcid, port: 443, scheme: "https"}
   end
 
   # Private helpers
