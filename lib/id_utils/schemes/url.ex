@@ -64,14 +64,20 @@ defmodule IDUtils.Schemes.URL do
   @doc """
   Builds a URI for the given URL string.
 
+  Expects a canonical URL, i.e. the output of `normalize/1`. Raises an `ArgumentError` for input
+  that cannot be parsed as a URL.
+
   ## Examples
 
       iex> IDUtils.Schemes.URL.build_uri("https://gallica.bnf.fr/f29")
-      {:ok, %URI{scheme: "https", host: "gallica.bnf.fr", path: "/f29", port: 443}}
+      %URI{scheme: "https", host: "gallica.bnf.fr", path: "/f29", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(string) when is_binary(string) do
-    URI.new(string)
+    case URI.new(string) do
+      {:ok, %URI{} = uri} -> uri
+      {:error, _part} -> raise ArgumentError, "expected a canonical URL, got: #{inspect(string)}"
+    end
   end
 
   # Private helpers

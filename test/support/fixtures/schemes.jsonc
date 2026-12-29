@@ -93,7 +93,7 @@
       "ark"
     ],
     "canonical": "13030/tqb3kh97gh8w",
-    "url": null
+    "url": "https://n2t.net/ark:13030/tqb3kh97gh8w"
   },
   {
     "input": "pmh:oai:bnf.fr:gallica/ark:/12148/bpt6k103110n",
@@ -111,7 +111,7 @@
       "url"
     ],
     "canonical": "13030/tqb3kh97gh8w",
-    "url": null
+    "url": "https://n2t.net/ark:13030/tqb3kh97gh8w"
   },
   {
     "input": "https://digital.library.unt.edu/ark:/67531/metadc1106329/m2/1/high_res_d/6148835.pdf",
@@ -120,7 +120,7 @@
       "url"
     ],
     "canonical": "67531/metadc1106329/m2/1/high_res_d/6148835.pdf",
-    "url": null
+    "url": "https://n2t.net/ark:67531/metadc1106329/m2/1/high_res_d/6148835.pdf"
   },
   {
     "input": "ark:/67531/metadc1106329/m2/1/high_res_d/6148835.pdf",
@@ -128,7 +128,7 @@
       "ark"
     ],
     "canonical": "67531/metadc1106329/m2/1/high_res_d/6148835.pdf",
-    "url": null
+    "url": "https://n2t.net/ark:67531/metadc1106329/m2/1/high_res_d/6148835.pdf"
   },
   {
     "input": "10.1016/j.epsl.2011.11.037",
@@ -341,7 +341,7 @@
       "handle"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "hdl:10013/epic.10033",
@@ -349,7 +349,7 @@
       "handle"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "hdl: 10013/epic.10033",
@@ -357,7 +357,7 @@
       "handle"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "HDL:10013/epic.10033",
@@ -365,7 +365,7 @@
       "handle"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "hdl.handle.net/10013/epic.10033",
@@ -373,16 +373,7 @@
       "handle"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
-  },
-  {
-    "input": "http://hdl.handle.net/10013/epic.10033",
-    "matches": [
-      "handle",
-      "url"
-    ],
-    "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "https://hdl.handle.net/10013/epic.10033",
@@ -391,7 +382,16 @@
       "url"
     ],
     "canonical": "10013/epic.10033",
-    "url": "http://hdl.handle.net/10013/epic.10033"
+    "url": "https://hdl.handle.net/10013/epic.10033"
+  },
+  {
+    "input": "https://hdl.handle.net/10013/epic.10033",
+    "matches": [
+      "handle",
+      "url"
+    ],
+    "canonical": "10013/epic.10033",
+    "url": "https://hdl.handle.net/10013/epic.10033"
   },
   {
     "input": "978-3-905673-82- 1",
@@ -583,16 +583,7 @@
       "isni"
     ],
     "canonical": "0000-0002-1825-0097",
-    "url": "http://orcid.org/0000-0002-1825-0097"
-  },
-  {
-    "input": "http://orcid.org/0000-0002-1825-0097",
-    "matches": [
-      "orcid",
-      "url"
-    ],
-    "canonical": "0000-0002-1825-0097",
-    "url": "http://orcid.org/0000-0002-1825-0097"
+    "url": "https://orcid.org/0000-0002-1825-0097"
   },
   {
     "input": "https://orcid.org/0000-0002-1825-0097",
@@ -601,7 +592,16 @@
       "url"
     ],
     "canonical": "0000-0002-1825-0097",
-    "url": "http://orcid.org/0000-0002-1825-0097"
+    "url": "https://orcid.org/0000-0002-1825-0097"
+  },
+  {
+    "input": "https://orcid.org/0000-0002-1825-0097",
+    "matches": [
+      "orcid",
+      "url"
+    ],
+    "canonical": "0000-0002-1825-0097",
+    "url": "https://orcid.org/0000-0002-1825-0097"
   },
   {
     "input": "0000-0002-1694-233X",
@@ -610,7 +610,7 @@
       "isni"
     ],
     "canonical": "0000-0002-1694-233X",
-    "url": "http://orcid.org/0000-0002-1694-233X"
+    "url": "https://orcid.org/0000-0002-1694-233X"
   },
   {
     "input": "0009-0005-6000-7479",
@@ -619,16 +619,16 @@
       "isni"
     ],
     "canonical": "0009-0005-6000-7479",
-    "url": "http://orcid.org/0009-0005-6000-7479"
+    "url": "https://orcid.org/0009-0005-6000-7479"
   },
   {
-    "input": "https://orcid.org/0009-0002-4767-9017",
+    "input": "http://orcid.org/0009-0002-4767-9017",
     "matches": [
       "orcid",
       "url"
     ],
     "canonical": "0009-0002-4767-9017",
-    "url": "http://orcid.org/0009-0002-4767-9017"
+    "url": "https://orcid.org/0009-0002-4767-9017"
   },
   {
     "input": "1422-4586-3573-0476",
@@ -734,7 +734,7 @@
       "url"
     ],
     "canonical": "1055864695",
-    "url": "http://d-nb.info/gnd/1055864695"
+    "url": "https://d-nb.info/gnd/1055864695"
   },
   {
     "input": "gnd/4079154-3",
@@ -742,7 +742,7 @@
       "gnd"
     ],
     "canonical": "4079154-3",
-    "url": "http://d-nb.info/gnd/4079154-3"
+    "url": "https://d-nb.info/gnd/4079154-3"
   },
   {
     "input": "4079154-3",
@@ -750,7 +750,7 @@
       "gnd"
     ],
     "canonical": "4079154-3",
-    "url": "http://d-nb.info/gnd/4079154-3"
+    "url": "https://d-nb.info/gnd/4079154-3"
   },
   {
     "input": "GKD:10095960-X",
@@ -758,7 +758,7 @@
       "gnd"
     ],
     "canonical": "10095960-X",
-    "url": "http://d-nb.info/gnd/10095960-X"
+    "url": "https://d-nb.info/gnd/10095960-X"
   },
   {
     "input": "PND:101278391X",
@@ -766,7 +766,7 @@
       "gnd"
     ],
     "canonical": "101278391X",
-    "url": "http://d-nb.info/gnd/101278391X"
+    "url": "https://d-nb.info/gnd/101278391X"
   },
   {
     "input": "SRX3529244",
@@ -1054,7 +1054,7 @@
       "ror"
     ],
     "canonical": "03yrm5c26",
-    "url": "http://ror.org/03yrm5c26"
+    "url": "https://ror.org/03yrm5c26"
   },
   {
     "input": "http://ror.org/03yrm5c26",
@@ -1063,7 +1063,7 @@
       "url"
     ],
     "canonical": "03yrm5c26",
-    "url": "http://ror.org/03yrm5c26"
+    "url": "https://ror.org/03yrm5c26"
   },
   {
     "input": "https://viaf.org/viaf/75121530",

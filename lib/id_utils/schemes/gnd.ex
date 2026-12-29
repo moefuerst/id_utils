@@ -11,8 +11,11 @@ defmodule IDUtils.Schemes.GND do
 
   alias IDUtils.Checksum
 
-  @resolver "https://d-nb.info/gnd/"
   @curie_prefix "gnd:"
+
+  @resolver_host "d-nb.info"
+  @resolver_path "/gnd/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -101,12 +104,12 @@ defmodule IDUtils.Schemes.GND do
   ## Examples
 
       iex> IDUtils.Schemes.GND.build_curie("119404923")
-      {:ok, "gnd:119404923"}
+      "gnd:119404923"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(gnd) when is_binary(gnd) do
-    {:ok, @curie_prefix <> gnd}
+    @curie_prefix <> gnd
   end
 
   @doc """
@@ -115,11 +118,11 @@ defmodule IDUtils.Schemes.GND do
   ## Examples
 
       iex> IDUtils.Schemes.GND.build_uri("118823574")
-      {:ok, %URI{scheme: "https", host: "d-nb.info", path: "/gnd/118823574", port: 443}}
+      %URI{scheme: "https", host: "d-nb.info", path: "/gnd/118823574", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(gnd) when is_binary(gnd) do
-    URI.new(@resolver <> gnd)
+    %URI{host: @resolver_host, path: @resolver_path <> gnd, port: 443, scheme: "https"}
   end
 
   # Private helpers

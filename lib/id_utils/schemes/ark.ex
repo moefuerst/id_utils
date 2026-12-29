@@ -9,8 +9,10 @@ defmodule IDUtils.Schemes.ARK do
 
   @label "ark:"
 
-  @resolver "https://n2t.net/"
   @curie_prefix @label
+
+  @resolver_host "n2t.net"
+  @resolver_path "/"
 
   # Public API
 
@@ -25,7 +27,7 @@ defmodule IDUtils.Schemes.ARK do
   ## Examples
 
       iex> IDUtils.Schemes.ARK.build_uri("ark:/12148/btv1b8449691v/f29", "https://gallica.bnf.fr")
-      {:ok, %URI{scheme: "https", host: "gallica.bnf.fr", path: "/ark:/12148/btv1b8449691v/f29", port: 443}}
+      %URI{scheme: "https", host: "gallica.bnf.fr", path: "/ark:/12148/btv1b8449691v/f29", port: 443}
   """
   def build_uri(ark, resolver) when is_binary(ark) and is_binary(resolver) do
     build_uri(String.trim_trailing(resolver, "/") <> "/" <> ark)
@@ -78,12 +80,12 @@ defmodule IDUtils.Schemes.ARK do
   ## Examples
 
       iex> IDUtils.Schemes.ARK.build_curie("12345/x6np1wh8k")
-      {:ok, "ark:12345/x6np1wh8k"}
+      "ark:12345/x6np1wh8k"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(ark) when is_binary(ark) do
-    {:ok, @curie_prefix <> ark}
+    @curie_prefix <> ark
   end
 
   @doc """
@@ -95,13 +97,13 @@ defmodule IDUtils.Schemes.ARK do
   ## Examples
 
       iex> IDUtils.Schemes.ARK.build_uri("12148/btv1b8449691v/f29")
-      {:ok, %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}}
+      %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}
 
       iex> IDUtils.Schemes.ARK.build_uri("ark:12148/btv1b8449691v/f29")
-      {:ok, %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}}
+      %URI{scheme: "https", host: "n2t.net", path: "/ark:12148/btv1b8449691v/f29", port: 443}
 
       iex> IDUtils.Schemes.ARK.build_uri("https://gallica.bnf.fr/ark:/12148/btv1b8449691v/f29")
-      {:ok, %URI{scheme: "https", host: "gallica.bnf.fr", path: "/ark:/12148/btv1b8449691v/f29", port: 443}}
+      %URI{scheme: "https", host: "gallica.bnf.fr", path: "/ark:/12148/btv1b8449691v/f29", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri("https://" <> _rest = ark) do
@@ -113,11 +115,11 @@ defmodule IDUtils.Schemes.ARK do
   end
 
   def build_uri(@label <> _rest = ark) do
-    URI.new(@resolver <> ark)
+    build_resolver_uri(ark)
   end
 
   def build_uri(ark) when is_binary(ark) do
-    URI.new(@resolver <> @label <> ark)
+    build_resolver_uri(@label <> ark)
   end
 
   # Private helpers
@@ -273,10 +275,14 @@ defmodule IDUtils.Schemes.ARK do
          scheme: scheme
        } = uri}
       when scheme in ["http", "https"] ->
-        {:ok, uri}
+        uri
 
       _ ->
-        {:error, :invalid_identifier}
+        raise ArgumentError, "expected a canonical ARK or an ARK URL, got: #{inspect(ark)}"
     end
+  end
+
+  defp build_resolver_uri(labeled_ark) do
+    %URI{host: @resolver_host, path: @resolver_path <> labeled_ark, port: 443, scheme: "https"}
   end
 end

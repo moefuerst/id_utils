@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
   * IDUtils now generates Compact URI (CURIE) representations of an identifier with
     `IDUtils.to_curie/3`. Added callback `build_curie/1` to the `IDUtils.Scheme` behaviour and
     implementations for built-in schemes.
+  * `IDUtils.supports?/3` reports whether a scheme supports a `:uri`, `:url` or `:curie`
+    representation.
   * Scheme modules `IDUtils.Schemes.PMID`, `IDUtils.Schemes.PMCID`
 
 ### Changed
@@ -17,6 +19,15 @@ All notable changes to this project will be documented in this file.
     consistency with the rest of the library. To build a compact ARK with the label, compose
     normalization with the new CURIE functionality (`IDUtils.to_curie/3`,
     `IDUtils.Schemes.ARK.build_curie/1`) **(BREAKING CHANGE)**.
+  * `IDUtils.to_uri/3` and `IDUtils.to_url/3` now return the representation directly instead of a
+    result tuple to follow the conventions of the Elixir standard library more closely. If needed,
+    use `IDUtils.supports?/3` to check beforehand if a scheme supports URI/URL representation
+    **(BREAKING CHANGE)**.
+  * The `IDUtils.Scheme.build_uri/1` callback now returns the `t:URI.t/0` directly. All scheme
+    implementations have been changed to reflect that behaviour and may raise for input that is
+    not in canonical form **(BREAKING CHANGE)**.
+  * `IDUtils.Scheme.Catalog.list/0` has been renamed to `IDUtils.Scheme.Catalog.names/0` to avoid 
+    confusion **(BREAKING CHANGE)**.
   * `IDUtils.Checksum` is now considered part of the Public API of IDUtils.
 
 ### Fixed

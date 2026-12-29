@@ -18,8 +18,11 @@ defmodule IDUtils.Schemes.RAID do
 
   alias IDUtils.Schemes.DOI
 
-  @resolver "https://raid.org/"
   @curie_prefix "raid:"
+
+  @resolver_host "raid.org"
+  @resolver_path "/"
+  @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
     @resolver,
@@ -100,12 +103,12 @@ defmodule IDUtils.Schemes.RAID do
   ## Examples
 
       iex> IDUtils.Schemes.RAID.build_curie("10.1234/abc123")
-      {:ok, "raid:10.1234/abc123"}
+      "raid:10.1234/abc123"
   """
   @doc since: "0.2.0"
   @impl IDUtils.Scheme
   def build_curie(raid) when is_binary(raid) do
-    {:ok, @curie_prefix <> raid}
+    @curie_prefix <> raid
   end
 
   @doc """
@@ -114,11 +117,11 @@ defmodule IDUtils.Schemes.RAID do
   ## Examples
 
       iex> IDUtils.Schemes.RAID.build_uri("10.1234/abc123")
-      {:ok, %URI{scheme: "https", host: "raid.org", path: "/10.1234/abc123", port: 443}}
+      %URI{scheme: "https", host: "raid.org", path: "/10.1234/abc123", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(raid) when is_binary(raid) do
-    URI.new(@resolver <> raid)
+    %URI{host: @resolver_host, path: @resolver_path <> raid, port: 443, scheme: "https"}
   end
 
   # Private helpers
