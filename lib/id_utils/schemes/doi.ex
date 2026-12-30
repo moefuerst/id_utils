@@ -22,6 +22,8 @@ defmodule IDUtils.Schemes.DOI do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [maybe_decode_path: 1, maybe_encode_path: 1]
+
   @curie_prefix "doi:"
 
   @resolver_host "doi.org"
@@ -66,11 +68,17 @@ defmodule IDUtils.Schemes.DOI do
       iex> IDUtils.Schemes.DOI.normalize("https://doi.org/10.1000.10/foo-bar")
       {:ok, "10.1000.10/foo-bar"}
 
+      iex> IDUtils.Schemes.DOI.normalize("https://doi.org/10.1000/456%23789")
+      {:ok, "10.1000/456#789"}
+
       iex> IDUtils.Schemes.DOI.normalize("doi: 10.1234/foo")
       {:ok, "10.1234/foo"}
 
       iex> IDUtils.Schemes.DOI.normalize("10.1234/abc123")
       {:ok, "10.1234/abc123"}
+
+      iex> IDUtils.Schemes.DOI.normalize("urn:doi:10.1000/456%23789")
+      {:ok, "10.1000/456%23789"}
 
       iex> IDUtils.Schemes.DOI.normalize("not-a-doi")
       {:error, :invalid_identifier}
@@ -105,15 +113,17 @@ defmodule IDUtils.Schemes.DOI do
       iex> IDUtils.Schemes.DOI.build_uri("10.1234/abc123")
       %URI{scheme: "https", host: "doi.org", path: "/10.1234/abc123", port: 443}
 
-  Legacy DOI suffixes may contain characters that RFC 3986 does not allow in a path. They are
-  carried over as-is:
-
       iex> IDUtils.Schemes.DOI.build_uri("10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x")
-      %URI{scheme: "https", host: "doi.org", path: "/10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x", port: 443}
+      %URI{scheme: "https", host: "doi.org", path: "/10.1002/(sici)1096-8644(199601)99:1%3C1::aid-ajpa1%3E3.0.co;2-x", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(doi) when is_binary(doi) do
-    %URI{host: @resolver_host, path: @resolver_path <> doi, port: 443, scheme: "https"}
+    %URI{
+      host: @resolver_host,
+      path: @resolver_path <> maybe_encode_path(doi),
+      port: 443,
+      scheme: "https"
+    }
   end
 
   # Private helpers
@@ -131,8 +141,8 @@ defmodule IDUtils.Schemes.DOI do
   defguardp is_valid_suffix_byte(c) when c not in 0x00..?\s and c != 0x7F
 
   for url <- Module.get_attribute(__MODULE__, :provider_urls) do
-    defp parse(unquote(url) <> rest, mode), do: doi(rest, mode)
-    defp parse(unquote(String.upcase(url, :ascii)) <> rest, mode), do: doi(rest, mode)
+    defp parse(unquote(url) <> rest, mode), do: doi(maybe_decode_path(rest), mode)
+    defp parse(unquote(String.upcase(url, :ascii)) <> rest, mode), do: doi(maybe_decode_path(rest), mode)
   end
 
   defp parse("info:doi/" <> rest, mode), do: doi(rest, mode)

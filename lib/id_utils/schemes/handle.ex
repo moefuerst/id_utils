@@ -7,6 +7,8 @@ defmodule IDUtils.Schemes.Handle do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [maybe_decode_path: 1, maybe_encode_path: 1]
+
   @curie_prefix "hdl:"
 
   @resolver_host "hdl.handle.net"
@@ -106,14 +108,17 @@ defmodule IDUtils.Schemes.Handle do
 
   ## Examples
 
-      iex> IDUtils.Schemes.Handle.normalize("20.1000/5555")
-      {:ok, "20.1000/5555"}
+      iex> IDUtils.Schemes.Handle.normalize("hdl: 2381/12345")
+      {:ok, "2381/12345"}
 
       iex> IDUtils.Schemes.Handle.normalize("https://hdl.handle.net/20.1000/5555")
       {:ok, "20.1000/5555"}
 
-      iex> IDUtils.Schemes.Handle.normalize("hdl: 2381/12345")
-      {:ok, "2381/12345"}
+      iex> IDUtils.Schemes.Handle.normalize("https://hdl.handle.net/20.1000/a%23b")
+      {:ok, "20.1000/a#b"}
+
+      iex> IDUtils.Schemes.Handle.normalize("20.1000/a%23b")
+      {:ok, "20.1000/a%23b"}
 
       iex> IDUtils.Schemes.Handle.normalize("not-a-handle")
       {:error, :invalid_identifier}
@@ -152,10 +157,18 @@ defmodule IDUtils.Schemes.Handle do
 
       iex> IDUtils.Schemes.Handle.build_uri("20.1000/5555")
       %URI{scheme: "https", host: "hdl.handle.net", path: "/20.1000/5555", port: 443}
+
+      iex> IDUtils.Schemes.Handle.build_uri("20.1000/a#b")
+      %URI{scheme: "https", host: "hdl.handle.net", path: "/20.1000/a%23b", port: 443}
   """
   @impl IDUtils.Scheme
   def build_uri(handle) when is_binary(handle) do
-    %URI{host: @resolver_host, path: @resolver_path <> handle, port: 443, scheme: "https"}
+    %URI{
+      host: @resolver_host,
+      path: @resolver_path <> maybe_encode_path(handle),
+      port: 443,
+      scheme: "https"
+    }
   end
 
   # Private helpers
@@ -165,8 +178,8 @@ defmodule IDUtils.Schemes.Handle do
   defguardp is_reserved_byte(c) when c in [?., ?/, ?@]
 
   for url <- Module.get_attribute(__MODULE__, :provider_urls) do
-    defp strip_prefix(unquote(url) <> rest), do: rest
-    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: rest
+    defp strip_prefix(unquote(url) <> rest), do: maybe_decode_path(rest)
+    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: maybe_decode_path(rest)
   end
 
   defp strip_prefix("info:hdl/" <> rest), do: rest

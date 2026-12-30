@@ -19,6 +19,9 @@ All notable changes to this project will be documented in this file.
     consistency with the rest of the library. To build a compact ARK with the label, compose
     normalization with the new CURIE functionality (`IDUtils.to_curie/3`,
     `IDUtils.Schemes.ARK.build_curie/1`) **(BREAKING CHANGE)**.
+  * `normalize/1` of `IDUtils.Schemes.DOI`, `IDUtils.Schemes.Handle` and `IDUtils.Schemes.RAID`
+    now decodes input that carries the identifier as an URL path. It's advised to re-normalize
+    stored values that were derived from URL input **(BREAKING CHANGE)**.
   * `IDUtils.to_uri/3` and `IDUtils.to_url/3` now return the representation directly instead of a
     result tuple to follow the conventions of the Elixir standard library more closely. If needed,
     use `IDUtils.supports?/3` to check beforehand if a scheme supports URI/URL representation
@@ -32,6 +35,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+  * `build_uri/1` of `IDUtils.Schemes.DOI`, `IDUtils.Schemes.Handle` and `IDUtils.Schemes.RAID`,
+    whose identifiers have a permissive character repertoire, produced URIs with characters that 
+    RFC 3986 does not permit in a path.
   * Several schemes would not match with URL-shaped input in certain edge cases.
 
 ### Performance
@@ -42,12 +48,13 @@ All notable changes to this project will be documented in this file.
 
 ### Documentation
 
-  * Documented `IDUtils.Checksum`.
+  * Documented `IDUtils.Checksum` module.
   * Various minor improvements.
 
 ### Development
 
   * Improved test coverage.
+  * Fixed a bug in the suffix generator used in PBT of the DOI module.
 
 
 ## [v0.1.0] – 2026-11-24
