@@ -8,6 +8,13 @@ defmodule IDUtils.Schemes.DOITest do
     sampled_dois: ["schemes", "doi_samples.jsonc"]
   }
 
+  @label_representations ["", "doi:", "info:doi/", "urn:doi:"]
+  @url_representations ["https://doi.org/", "http://dx.doi.org/", "doi.org/"]
+
+  # ascii repertoire of a suffix: alphanumerics, the chars rfc 3986 permits unencoded in a path,
+  # and the ones it doesn't
+  @suffix_chars [?a..?z, ?A..?Z, ?0..?9] ++ ~c"-._~!$&'()*+,;=:@/" ++ ~c"\"#%<>?[]^`{|}\\"
+
   doctest DOI
 
   describe "match?/1" do
@@ -17,20 +24,20 @@ defmodule IDUtils.Schemes.DOITest do
       assert DOI.match?(identifier) == true
     end
 
-    test "rejects an empty suffix" do
-      identifier = "10.1000/"
-
-      refute DOI.match?(identifier)
-    end
-
     test "rejects a missing slash" do
       identifier = "10.10001234"
 
       refute DOI.match?(identifier)
     end
 
+    test "rejects an empty suffix" do
+      identifier = "10.1000/"
+
+      refute DOI.match?(identifier)
+    end
+
     test "rejects a prefix without the DOI namespace" do
-      # prefix without "10." is currently not matched as a DOI. see module docs.
+      # prefix without "10." is currently not matched, see doi module docs.
       identifier = "15434/1234"
 
       refute DOI.match?(identifier)
@@ -142,17 +149,43 @@ defmodule IDUtils.Schemes.DOITest do
       end
     end
 
-    property "is invariant under changes in representation" do
+    property "is invariant under changes in label representation" do
       check all(input <- one_of([string(:printable), valid_doi()])) do
         expected = DOI.normalize(input)
 
         assert DOI.normalize("doi: " <> input) == expected
-        assert DOI.normalize("https://doi.org/" <> input) == expected
-        assert DOI.normalize("http://dx.doi.org/" <> input) == expected
-        assert DOI.normalize("doi.org/" <> input) == expected
         assert DOI.normalize("info:doi/" <> input) == expected
         assert DOI.normalize("urn:doi:" <> input) == expected
       end
+    end
+
+    property "is invariant under changes in URL representation" do
+      check all(input <- one_of([string(:printable), valid_doi()])) do
+        expected = DOI.normalize("https://doi.org/" <> input)
+
+        assert DOI.normalize("http://dx.doi.org/" <> input) == expected
+        assert DOI.normalize("doi.org/" <> input) == expected
+      end
+    end
+
+    property "recovers a canonical DOI from its URL representation" do
+      check all(input <- valid_doi([:permissive])) do
+        {:ok, canonical} = DOI.normalize(input)
+        url = URI.to_string(DOI.build_uri(canonical))
+
+        assert DOI.normalize(url) == {:ok, canonical}
+      end
+    end
+
+    test "decodes percent-escapes in URL-shaped input" do
+      assert DOI.normalize("https://doi.org/10.1000/456%23789") == {:ok, "10.1000/456#789"}
+      assert DOI.normalize("https://doi.org/10.1016/f%C3%BC") == {:ok, "10.1016/fü"}
+    end
+
+    test "takes percent in input that is not URL-shaped literally" do
+      assert DOI.normalize("10.1000/456%23789") == {:ok, "10.1000/456%23789"}
+      assert DOI.normalize("doi:10.1000/456%23789") == {:ok, "10.1000/456%23789"}
+      assert DOI.normalize("urn:doi:10.1000/456%23789") == {:ok, "10.1000/456%23789"}
     end
 
     test "folds only ASCII capitals and preserves other suffix bytes" do
@@ -177,35 +210,80 @@ defmodule IDUtils.Schemes.DOITest do
     end
   end
 
+  describe "build_uri/1" do
+    # `#` and `?` are the critical cases, they would otherwise be reparsed as fragment and query,
+    # i.e. silently resolve a different identifier
+    test "percent-encodes characters that are not allowed in a URI path" do
+      for {doi, expected} <- [
+            {"10.1000/456#789", "/10.1000/456%23789"},
+            {"10.1000/456?789", "/10.1000/456%3F789"},
+            {"10.1234/fü", "/10.1234/f%C3%BC"},
+            {"10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x",
+             "/10.1002/(sici)1096-8644(199601)99:1%3C1::aid-ajpa1%3E3.0.co;2-x"}
+          ] do
+        %URI{path: path} = DOI.build_uri(doi)
+
+        assert path == expected
+      end
+    end
+
+    # a suffix may contain slashes, crossref documents that they are not encoded when resolving.
+    # the remaining characters are sub-delims, which rfc 3986 allows in a path.
+    test "leaves identifier characters that are allowed in a URI path unencoded" do
+      for doi <- ["10.1575/1912/bco-dmo.665253", "10.1000/a!$&'()*+,;=:@~_-.b"] do
+        %URI{path: path} = DOI.build_uri(doi)
+
+        assert path == "/" <> doi
+      end
+    end
+
+    property "builds a URI that a string round-trip leaves unchanged" do
+      check all(doi <- valid_doi([:permissive])) do
+        uri = DOI.build_uri(doi)
+        url = URI.to_string(uri)
+
+        assert {:ok, ^uri} = URI.new(url)
+      end
+    end
+
+    property "carries the DOI through the URI path" do
+      check all(doi <- valid_doi([:permissive])) do
+        %URI{path: path} = DOI.build_uri(doi)
+
+        assert URI.decode(path) == "/" <> doi
+      end
+    end
+  end
+
   # Private helpers
 
-  defp valid_doi(opts \\ []) do
+  defp valid_doi(flags \\ []) do
     representation =
-      if Keyword.get(opts, :permissive) do
-        member_of([
-          "",
-          "https://doi.org/",
-          "doi:",
-          "http://dx.doi.org/",
-          "doi.org/",
-          "info:doi/",
-          "urn:doi:"
-        ])
+      if :representation in flags do
+        member_of(@url_representations ++ @label_representations)
       else
         constant("")
       end
 
     suffix =
-      if Keyword.get(opts, :permissive) do
+      if :permissive in flags do
         permissive_suffix()
       else
         practical_suffix()
       end
 
     gen all(r <- representation, p <- prefix(), s <- suffix) do
-      r <> p <> "/" <> s
+      r <> p <> "/" <> represent(s, r)
     end
   end
+
+  # in an url representation the doi name is encoded. this encodes more than the impl of
+  # `build_uri/1`: the generator should not depend on where we draw the line.
+  defp represent(suffix, representation) when representation in @url_representations do
+    URI.encode(suffix, &URI.char_unreserved?/1)
+  end
+
+  defp represent(suffix, _label), do: suffix
 
   defp prefix do
     gen all(reg <- registrant()) do
@@ -225,7 +303,7 @@ defmodule IDUtils.Schemes.DOITest do
     end
   end
 
-  # conservative suffix: what most registrars issue currently
+  # conservative suffix: what registrars issue currently
   defp practical_suffix do
     string(
       [?a..?z, ?A..?Z, ?0..?9, ?-, ?., ?_, ?;, ?(, ?), ?/, ?:],
@@ -235,9 +313,12 @@ defmodule IDUtils.Schemes.DOITest do
   end
 
   # doi handbook-permissive suffix: any printable unicode, no whitespace
+  # biased towards bytes that need special handling in a uri path
   defp permissive_suffix do
-    :printable
-    |> string(min_length: 1, max_length: 80)
+    [string(@suffix_chars, length: 1), string(:printable, length: 1)]
+    |> one_of()
+    |> list_of(min_length: 1, max_length: 80)
+    |> map(&Enum.join/1)
     |> map(&String.replace(&1, ~r/\s/u, ""))
     |> filter(&(&1 != ""))
   end

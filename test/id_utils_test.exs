@@ -57,6 +57,19 @@ defmodule IDUtilsTest do
         assert result == normalized
       end
     end
+
+    test "recovers the canonical form from the URL representation" do
+      for vector <- cases() do
+        scheme = expected_best_match(vector)
+        canonical = canonical(vector)
+
+        if IDUtils.supports?(scheme, :url) do
+          url = IDUtils.to_url(canonical, scheme)
+
+          assert IDUtils.normalize(url, scheme) == {:ok, canonical}
+        end
+      end
+    end
   end
 
   describe "to_curie/3" do
@@ -90,14 +103,18 @@ defmodule IDUtilsTest do
   end
 
   describe "to_url/3" do
-    test "agrees with fixtures on all valid vectors" do
+    test "renders URLs that parse back into the URI they were built from" do
       for vector <- cases() do
         scheme = expected_best_match(vector)
         canonical = canonical(vector)
         expected = Map.fetch!(vector, "url")
 
         if IDUtils.supports?(scheme, :url) do
-          assert IDUtils.to_url(canonical, scheme) == expected
+          url = IDUtils.to_url(canonical, scheme)
+          uri = IDUtils.to_uri(canonical, scheme)
+
+          assert url == expected
+          assert {:ok, ^uri} = URI.new(url)
         end
       end
     end
@@ -114,15 +131,6 @@ defmodule IDUtilsTest do
       assert_raise ArgumentError, ~r/undefined scheme :doi/, fn ->
         IDUtils.to_url("10.5802/crmath.827", :doi, catalog: catalog)
       end
-    end
-
-    # TODO: encoding
-    @tag :bug
-    test "builds URLs for identifiers containing characters RFC 3986 disallows in a path" do
-      doi = "10.1002/(sici)1096-8644(199601)99:1<1::aid-ajpa1>3.0.co;2-x"
-
-      assert IDUtils.to_url(doi, :doi) == "https://doi.org/" <> doi
-      assert IDUtils.to_url("10.1234/fü", :doi) == "https://doi.org/10.1234/fü"
     end
   end
 
@@ -149,7 +157,7 @@ defmodule IDUtilsTest do
 
   # Private helpers
 
-  # drop test cases that reference a scheme not (yet) available in the catalog
+  # drops test cases that reference a scheme not (yet) available in the catalog
   defp cases do
     available = MapSet.new(Catalog.names(), &to_string/1)
 
@@ -165,6 +173,7 @@ defmodule IDUtilsTest do
   defp canonical(vector) do
     Map.fetch!(vector, "canonical")
   end
+
 
   defp expected_schemes(vector) do
     vector

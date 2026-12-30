@@ -16,6 +16,8 @@ defmodule IDUtils.Schemes.RAID do
 
   @behaviour IDUtils.Scheme
 
+  import IDUtils.Scheme.Utils, only: [maybe_decode_path: 1, maybe_encode_path: 1]
+
   alias IDUtils.Schemes.DOI
 
   @curie_prefix "raid:"
@@ -121,14 +123,19 @@ defmodule IDUtils.Schemes.RAID do
   """
   @impl IDUtils.Scheme
   def build_uri(raid) when is_binary(raid) do
-    %URI{host: @resolver_host, path: @resolver_path <> raid, port: 443, scheme: "https"}
+    %URI{
+      host: @resolver_host,
+      path: @resolver_path <> maybe_encode_path(raid),
+      port: 443,
+      scheme: "https"
+    }
   end
 
   # Private helpers
 
   for url <- Module.get_attribute(__MODULE__, :provider_urls) do
-    defp strip_prefix(unquote(url) <> rest), do: rest
-    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: rest
+    defp strip_prefix(unquote(url) <> rest), do: maybe_decode_path(rest)
+    defp strip_prefix(unquote(String.upcase(url, :ascii)) <> rest), do: maybe_decode_path(rest)
   end
 
   defp strip_prefix(string), do: string

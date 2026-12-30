@@ -21,5 +21,22 @@ defmodule IDUtils.Schemes.HandleTest do
 
       assert Handle.normalize(wrapped) == {:ok, handle}
     end
+
+    test "recovers the canonical form from the URL representation" do
+      for handle <- ["20.1000/a#b", "20.1000/a%23b", "20.1000/a b", "20.1000/ü"] do
+        url = URI.to_string(Handle.build_uri(handle))
+
+        assert Handle.normalize(url) == {:ok, handle}
+      end
+    end
+
+    test "decodes percent-escapes in URL-shaped input" do
+      assert Handle.normalize("https://hdl.handle.net/20.1000/a%23b") == {:ok, "20.1000/a#b"}
+    end
+
+    test "takes percent in input that is not URL-shaped literally" do
+      assert Handle.normalize("20.1000/a%23b") == {:ok, "20.1000/a%23b"}
+      assert Handle.normalize("hdl:20.1000/a%23b") == {:ok, "20.1000/a%23b"}
+    end
   end
 end
