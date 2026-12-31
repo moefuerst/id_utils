@@ -52,9 +52,10 @@ defmodule IDUtils.Checksum do
   @doc """
   Computes a weighted MOD 11 check digit.
 
+  Used in schemes such as ISSN (ISO 3297), ISBN-10 (ISO 2108), or GND/PPN.
+
   Weights are derived from the input length. For an `n`-digit payload, weights descend from `n +
-  1` to `2`, the appended check digit has weight `1`. Used in schemes such as ISSN (ISO 3297),
-  ISBN-10 (ISO 2108), or GND/PPN.
+  1` to `2`, the appended check digit has weight `1`.
 
   This function expects a string of digits, excluding the check digit and separators. Callers
   own length validation.
@@ -83,11 +84,12 @@ defmodule IDUtils.Checksum do
   @doc """
   Computes a weighted MOD 11 check digit, using the remainder.
 
-  Weights are derived from the input length. For an `n`-digit payload, weights descend from `n +
-  1` to `2`. Unlike `mod_11_weighted/1`, the check digit is the weighted sum modulo 11 itself, not
-  its complement, so it does not satisfy a "sum including the check character is divisible by 11"
-  rule. Used by pre-GND SWD and GKD numbers (see
+  Used by pre-GND SWD and GKD numbers (see
   ["Prüfziffernberechnung"](https://wiki.dnb.de/spaces/ILTIS/pages/48139522/Prüfziffernberechnung)).
+
+  Weights are derived from the input length. For an `n`-digit payload, weights descend from `n +
+  1` to `2`. Unlike `mod_11_weighted/1`, the check digit is the weighted sum modulo 11 itself, so
+  it does not satisfy a "sum including the check character is divisible by 11" rule.
 
   This function expects a string of digits, excluding the check character and separators. Callers
   own length validation.

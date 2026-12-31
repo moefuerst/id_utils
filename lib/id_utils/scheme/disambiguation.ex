@@ -2,7 +2,10 @@
 # inveniosoftware/idutils) SCHEME_FILTER, some individual rules are taken from it.
 defmodule IDUtils.Scheme.Disambiguation do
   @moduledoc false
-  # Rule-based disambiguation used in scheme detection
+  # Rule-based disambiguation used in scheme detection.
+  #
+  # * drop more generic matches from the list when a more specific match is available
+  # * ensure contradictory match results are definitively resolved
 
   alias IDUtils.Schemes.Handle
   alias IDUtils.Schemes.ISNI
@@ -51,15 +54,6 @@ defmodule IDUtils.Scheme.Disambiguation do
 
   # Internal API
 
-  @doc """
-  Applies suppression rules to a list of schemes.
-
-  The purpose of this function is twofold:
-
-    * drop more generic matches from the list when a more specific match is available
-    * ensure contradictory match results are definitively resolved (e.g., an ISSN can't also
-      be a URL)
-  """
   @spec apply([atom()], binary()) :: [atom()]
   def apply(schemes, value) do
     removed =
@@ -71,13 +65,10 @@ defmodule IDUtils.Scheme.Disambiguation do
     schemes -- removed
   end
 
-  @doc false
   def no_handle_prefix?(value), do: not Handle.prefix?(value)
 
-  @doc false
   def no_raid_prefix?(value), do: not RAID.prefix?(value)
 
-  @doc false
   def no_doi_urn?("urn:hdl:" <> _rest), do: false
   def no_doi_urn?("urn:doi:" <> _rest), do: false
   def no_doi_urn?(_value), do: true

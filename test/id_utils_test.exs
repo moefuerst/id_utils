@@ -174,7 +174,6 @@ defmodule IDUtilsTest do
     Map.fetch!(vector, "canonical")
   end
 
-
   defp expected_schemes(vector) do
     vector
     |> Map.fetch!("matches")

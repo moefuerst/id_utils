@@ -34,12 +34,6 @@ defmodule IDUtils.Scheme.Catalog do
   # Public API
 
   @doc """
-  Lists the names of all built-in supported schemes.
-  """
-  @spec names() :: [atom()]
-  def names, do: @scheme_names
-
-  @doc """
   Returns the ordered scheme mapping.
 
   Note: The order of the schemes is important for detecting schemes correctly. If you work with
@@ -47,6 +41,12 @@ defmodule IDUtils.Scheme.Catalog do
   """
   @spec all() :: t()
   def all, do: @schemes
+
+  @doc """
+  Lists the names of all built-in supported schemes.
+  """
+  @spec names() :: [atom()]
+  def names, do: @scheme_names
 
   @doc """
   Extends the built-in scheme catalog with custom schemes.
