@@ -20,18 +20,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - elixir: "1.18.5"
-            otp: "27.3.4.19"
+          - elixir: "1.18.6"
+            otp: "27.3.4.21"
 
-          - elixir: "1.19.6"
-            otp: "28.5.0.8"
+          - elixir: "1.19.7"
+            otp: "28.5.0.11"
 
           # Pinned toolchain (mise.toml)
           - elixir: "1.20.1"
             otp: "28.5.0.2"
 
-          - elixir: "1.20.4"
-            otp: "29.1.2"
+          - elixir: "1.20.5"
+            otp: "29.2.1"
             lint: true
 
           # Latest Elixir to catch problems early
@@ -96,8 +96,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - elixir: "1.20.4"
-            otp: "29.1.2"
+          - elixir: "1.20.5"
+            otp: "29.2.1"
 
     runs-on: ubuntu-24.04
 
