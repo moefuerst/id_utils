@@ -17,6 +17,7 @@ defmodule IDUtils.Schemes.OpenAlex do
   @resolver "https://" <> @resolver_host <> @resolver_path
 
   @provider_urls [
+    @resolver <> "authors/",
     @resolver <> "works/",
     @resolver <> "sources/",
     @resolver <> "institutions/",
