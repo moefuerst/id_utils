@@ -9,8 +9,6 @@ defmodule IDUtils.Scheme.Utils do
 
   # Internal API
 
-  @doc false
-  @spec maybe_encode_path(binary()) :: binary()
   def maybe_encode_path(value) when is_binary(value) do
     if path_safe?(value) do
       value
@@ -19,8 +17,6 @@ defmodule IDUtils.Scheme.Utils do
     end
   end
 
-  @doc false
-  @spec maybe_decode_path(binary()) :: binary()
   def maybe_decode_path(value) when is_binary(value) do
     if escaped?(value) do
       URI.decode(value)
@@ -29,8 +25,6 @@ defmodule IDUtils.Scheme.Utils do
     end
   end
 
-  @doc false
-  @spec strip_trailing_slash(binary()) :: binary()
   def strip_trailing_slash(<<>>), do: <<>>
 
   def strip_trailing_slash(value) when is_binary(value) do
